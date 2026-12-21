@@ -2,7 +2,9 @@ import json
 import anthropic
 from datetime import date
 
-from tools import add_application, add_note, describe_tables, read_definitions, run_sql, update_application
+from tools import add_application, add_note, describe_tables, list_postings, read_definitions, read_posting, read_resume, run_sql, update_application, save_posting
+
+from fit_analyzer import analyze_fit
 
 MODEL = "claude-haiku-5-5"
 MAX_TOOL_ROUNDS = 10
@@ -76,6 +78,46 @@ TOOLS = [
             "required": ["application_id", "body"],
         },
     },
+    {
+        "name": "list_postings",
+        "description": "List the file names of saved job postings.",
+        "input_schema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "read_posting",
+        "description": "Read the full text of one saved job posting. Call list_postings first if you don't know the file name.",
+        "input_schema": {
+            "type": "object",
+            "properties": {"filename": {"type": "string", "description": "A name from list_postings, like lumen-labs.md"}},
+            "required": ["filename"],
+        },
+    },
+    {
+        "name": "read_resume",
+        "description": "Read my full resume. Use it when drafting something that needs my experience, like a cover letter.",
+        "input_schema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "analyze_fit",
+        "description": "Compare one saved posting with my resume and return my strengths, gaps, and what to highlight. Use this for any question about how well I fit a job.",
+        "input_schema": {
+            "type": "object",
+            "properties": {"posting_filename": {"type": "string", "description": "A name from list_postings."}},
+            "required": ["posting_filename"],
+        },
+    },
+    {
+        "name": "save_posting",
+        "description": "Download a job posting from a link and save it, so analyze_fit and read_posting can use it. Use this whenever I share a job posting link.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "url": {"type": "string", "description": "The posting's https link."},
+                "name": {"type": "string", "description": "A short file name: lowercase letters, numbers and dashes, like acme-robotics."},
+            },
+            "required": ["url", "name"],
+        },
+    },
 ]
 
 TOOL_FUNCTIONS = {
@@ -85,6 +127,11 @@ TOOL_FUNCTIONS = {
     "add_application": add_application,
     "update_application": update_application,
     "add_note": add_note,
+    "list_postings": list_postings,
+    "read_posting": read_posting,
+    "read_resume": read_resume,
+    "analyze_fit": analyze_fit,
+    "save_posting": save_posting,
 }
 
 client = anthropic.Anthropic()
@@ -136,6 +183,8 @@ def main():
         text = input("You: ")
         if text == "quit":
             break
+        if not text.strip():
+            continue
         messages.append({"role": "user", "content": text})
         run_turn(messages)
 

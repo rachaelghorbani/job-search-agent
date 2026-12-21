@@ -1,10 +1,14 @@
 import json
 import os
-
+import ipaddress
+import re
+import socket
 import psycopg
+import httpx
 from psycopg.rows import dict_row
-
 from pathlib import Path
+from urllib.parse import urlparse
+from bs4 import BeautifulSoup
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "dbname=job_search_test")
 MAX_ROWS = 100
@@ -92,3 +96,82 @@ def add_note(application_id, body):
         "insert into notes (application_id, body) values (%s, %s) returning *",
         (application_id, body),
     )
+
+PROJECT_DIR = Path(__file__).parent
+POSTINGS_DIR = PROJECT_DIR / "postings"
+RESUME_PATH = PROJECT_DIR / "resume.md"
+
+
+def posting_path(filename):
+    path = (POSTINGS_DIR / filename).resolve()
+    if path.parent != POSTINGS_DIR.resolve() or not path.is_file():
+        return None
+    return path
+
+
+def list_postings():
+    return json.dumps(sorted(path.name for path in POSTINGS_DIR.glob("*.md")))
+
+
+def read_posting(filename):
+    path = posting_path(filename)
+    if path is None:
+        return json.dumps({"error": f"No posting named {filename}. Call list_postings to see the names."})
+    return path.read_text()
+
+
+def read_resume():
+    return RESUME_PATH.read_text()
+
+MIN_POSTING_CHARS = 500
+
+
+def is_public_https_url(url):
+    parsed = urlparse(url)
+    if parsed.scheme != "https" or not parsed.hostname:
+        return False
+    try:
+        address = ipaddress.ip_address(socket.gethostbyname(parsed.hostname))
+    except (socket.gaierror, ValueError):
+        return False
+    return address.is_global
+
+
+def fetch_ashby_posting(url):
+    _, org, job_id = urlparse(url).path.split("/")[:3]
+    board = httpx.get(f"https://api.ashbyhq.com/posting-api/job-board/{org}?includeCompensation=true", timeout=20).json()
+    for job in board["jobs"]:
+        if job["id"] == job_id:
+            pay = (job.get("compensation") or {}).get("compensationTierSummary") or "Not listed"
+            return f"# {job['title']}\n\nLocation: {job['location']}\nPay: {pay}\n\n{job['descriptionPlain']}"
+    return ""
+
+
+def fetch_page_text(url):
+    response = httpx.get(url, follow_redirects=True, timeout=20)
+    response.raise_for_status()
+    soup = BeautifulSoup(response.text, "html.parser")
+    for tag in soup(["script", "style", "nav", "header", "footer"]):
+        tag.decompose()
+    lines = [line.strip() for line in soup.get_text("\n").splitlines()]
+    return "\n".join(line for line in lines if line)
+
+
+def save_posting(url, name):
+    if not re.fullmatch(r"[a-z0-9-]+", name):
+        return json.dumps({"error": "name must be lowercase letters, numbers and dashes, like acme-robotics."})
+    if not is_public_https_url(url):
+        return json.dumps({"error": "Only public https links can be fetched."})
+    try:
+        if urlparse(url).hostname == "jobs.ashbyhq.com":
+            text = fetch_ashby_posting(url)
+        else:
+            text = fetch_page_text(url)
+    except (httpx.HTTPError, ValueError, KeyError) as error:
+        return json.dumps({"error": f"Couldn't fetch the page: {error}"})
+    if len(text) < MIN_POSTING_CHARS:
+        return json.dumps({"error": "The page had almost no text. It probably needs JavaScript. Ask me to paste the posting instead."})
+
+    filename = f"{name}.md"
+    (POSTINGS_DIR / filename).write_text(f"Source: {url}\n\n{text}\n")
+    return json.dumps({"saved": filename, "characters": len(text)})
