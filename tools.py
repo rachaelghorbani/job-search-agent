@@ -3,6 +3,8 @@ import os
 
 import psycopg
 
+from pathlib import Path
+
 DATABASE_URL = os.environ.get("DATABASE_URL", "dbname=job_search_test")
 MAX_ROWS = 100
 
@@ -43,3 +45,8 @@ def run_sql(query):
         "truncated": truncated,
     }
     return json.dumps(result, default=str)
+
+DEFINITIONS_PATH = Path(__file__).parent / "definitions.md"
+
+def read_definitions():
+    return DEFINITIONS_PATH.read_text()

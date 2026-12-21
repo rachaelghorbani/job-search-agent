@@ -2,7 +2,7 @@ import json
 import anthropic
 from datetime import date
 
-from tools import describe_tables, run_sql
+from tools import describe_tables, read_definitions, run_sql
 
 MODEL = "claude-haiku-5-5"
 MAX_TOOL_ROUNDS = 10
@@ -10,6 +10,7 @@ MAX_TOOL_ROUNDS = 10
 SYSTEM_PROMPT = f"""You help me manage my job search. My applications are tracked in a Postgres database.
 To answer questions about them, call describe_tables to learn the schema, then run_sql to query it.
 If a query fails, read the error and fix the query. Be practical, honest and brief.
+When a question uses a term like stale, overdue or due this week, call read_definitions first and follow it exactly.
 Today is {date.today():%A, %B %d, %Y}."""
 
 TOOLS = [
@@ -29,11 +30,17 @@ TOOLS = [
             "required": ["query"],
         },
     },
+    {
+        "name": "read_definitions",
+        "description": "Read the exact definitions of job search terms like active, stale, overdue and due this week. Call this before answering any question that uses one of those words.",
+        "input_schema": {"type": "object", "properties": {}},
+    },
 ]
 
 TOOL_FUNCTIONS = {
     "describe_tables": describe_tables,
     "run_sql": run_sql,
+    "read_definitions": read_definitions,
 }
 
 client = anthropic.Anthropic()
