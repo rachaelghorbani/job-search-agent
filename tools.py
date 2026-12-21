@@ -9,6 +9,7 @@ from psycopg.rows import dict_row
 from pathlib import Path
 from urllib.parse import urlparse
 from bs4 import BeautifulSoup
+from datetime import datetime
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "dbname=job_search_test")
 READER_DATABASE_URL = os.environ.get("READER_DATABASE_URL", "dbname=job_search_test user=agent_reader")
@@ -68,8 +69,19 @@ def write_one(query, params):
         return json.dumps({"error": "No application with that id."})
     return json.dumps(row, default=str)
 
+def bad_date(value):
+    if value is None:
+        return False
+    try:
+        datetime.strptime(value, "%Y-%m-%d")
+    except ValueError:
+        return True
+    return False
+
 
 def add_application(company, role, status, next_step=None, next_step_due=None):
+    if bad_date(next_step_due):
+        return json.dumps({"error": "next_step_due must be a real date written as YYYY-MM-DD, like 2026-12-26."})
     return write_one(
         """
         insert into applications (company, role, status, applied_on, next_step, next_step_due)
@@ -81,6 +93,8 @@ def add_application(company, role, status, next_step=None, next_step_due=None):
 
 
 def update_application(id, status=None, next_step=None, next_step_due=None):
+    if bad_date(next_step_due):
+        return json.dumps({"error": "next_step_due must be a real date written as YYYY-MM-DD, like 2026-12-26."})
     return write_one(
         """
         update applications
@@ -149,8 +163,19 @@ def fetch_ashby_posting(url):
     return ""
 
 
+MAX_REDIRECTS = 5
+
+
 def fetch_page_text(url):
-    response = httpx.get(url, follow_redirects=True, timeout=20)
+    for _ in range(MAX_REDIRECTS):
+        response = httpx.get(url, timeout=20)
+        if not response.is_redirect:
+            break
+        url = str(response.next_request.url)
+        if not is_public_https_url(url):
+            raise ValueError("The link redirected to a private address.")
+    else:
+        raise ValueError("Too many redirects.")
     response.raise_for_status()
     soup = BeautifulSoup(response.text, "html.parser")
     for tag in soup(["script", "style", "nav", "header", "footer"]):
