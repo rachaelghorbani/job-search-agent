@@ -1,32 +1,92 @@
+import json
+
 import anthropic
 
-MODEL = "claude-haiku-5-5"
+from tools import describe_tables, run_sql
 
-SYSTEM_PROMPT = "You help me manage my job search. Be practical, honest and brief."
+MODEL = "claude-haiku-5-5"
+MAX_TOOL_ROUNDS = 10
+
+SYSTEM_PROMPT = """You help me manage my job search. My applications are tracked in a Postgres database.
+To answer questions about them, call describe_tables to learn the schema, then run_sql to query it.
+If a query fails, read the error and fix the query. Be practical, honest and brief."""
+
+TOOLS = [
+    {
+        "name": "describe_tables",
+        "description": "List every table and column in the job search database, with column types. Call this before writing SQL.",
+        "input_schema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "run_sql",
+        "description": "Run one read-only Postgres select query on the job search database. Returns the rows as JSON, at most 100; truncated is true if there were more. If the query is invalid, returns the database error.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string", "description": "One Postgres select statement."},
+            },
+            "required": ["query"],
+        },
+    },
+]
+
+TOOL_FUNCTIONS = {
+    "describe_tables": describe_tables,
+    "run_sql": run_sql,
+}
 
 client = anthropic.Anthropic()
 
-messages = []
 
-while True:
-    text = input("You: ")
-    if text == "quit":
-        break
+def run_tool(block):
+    func = TOOL_FUNCTIONS.get(block.name)
+    if func is None:
+        return {"type": "tool_result", "tool_use_id": block.id, "content": f"Unknown tool: {block.name}", "is_error": True}
+    try:
+        result = func(**block.input)
+    except Exception as error:
+        return {"type": "tool_result", "tool_use_id": block.id, "content": f"Tool failed: {error}", "is_error": True}
+    return {"type": "tool_result", "tool_use_id": block.id, "content": result}
 
-    messages.append({"role": "user", "content": text})
 
-    response = client.messages.create(
-        model=MODEL,
-        max_tokens=2000,
-        system=SYSTEM_PROMPT,
-        messages=messages,
-        cache_control={"type": "ephemeral"},
-    )
+def run_turn(messages):
+    for _ in range(MAX_TOOL_ROUNDS):
+        response = client.messages.create(
+            model=MODEL,
+            max_tokens=4000,
+            system=SYSTEM_PROMPT,
+            tools=TOOLS,
+            messages=messages,
+            cache_control={"type": "ephemeral"},
+        )
+        messages.append({"role": "assistant", "content": response.content})
 
-    messages.append({"role": "assistant", "content": response.content})
+        for block in response.content:
+            if block.type == "text":
+                print("Claude:", block.text)
 
-    for block in response.content:
-        if block.type == "text":
-            print("Claude:", block.text)
+        if response.stop_reason != "tool_use":
+            return
 
-    print(f"  [cache read: {response.usage.cache_read_input_tokens}, cache write: {response.usage.cache_creation_input_tokens}, new input: {response.usage.input_tokens}]")
+        results = []
+        for block in response.content:
+            if block.type == "tool_use":
+                print(f"  🔧 {block.name}({json.dumps(block.input)})")
+                results.append(run_tool(block))
+        messages.append({"role": "user", "content": results})
+
+    print("Stopped: too many tool calls in one turn.")
+
+
+def main():
+    messages = []
+    while True:
+        text = input("You: ")
+        if text == "quit":
+            break
+        messages.append({"role": "user", "content": text})
+        run_turn(messages)
+
+
+if __name__ == "__main__":
+    main()
