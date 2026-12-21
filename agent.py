@@ -2,7 +2,7 @@ import json
 import anthropic
 from datetime import date
 
-from tools import describe_tables, read_definitions, run_sql
+from tools import add_application, add_note, describe_tables, read_definitions, run_sql, update_application
 
 MODEL = "claude-haiku-5-5"
 MAX_TOOL_ROUNDS = 10
@@ -35,12 +35,56 @@ TOOLS = [
         "description": "Read the exact definitions of job search terms like active, stale, overdue and due this week. Call this before answering any question that uses one of those words.",
         "input_schema": {"type": "object", "properties": {}},
     },
+    {
+        "name": "add_application",
+        "description": "Add a new job application to the tracker. Sets applied_on to today. Returns the saved row, including its new id.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "company": {"type": "string"},
+                "role": {"type": "string", "description": "The job title."},
+                "status": {"type": "string", "enum": ["saved", "applied", "recruiter screen", "interviewing", "rejected", "offer"]},
+                "next_step": {"type": "string", "description": "What I need to do next, like 'Follow up with recruiter'."},
+                "next_step_due": {"type": "string", "description": "When the next step is due, as YYYY-MM-DD."},
+            },
+            "required": ["company", "role", "status"],
+        },
+    },
+    {
+        "name": "update_application",
+        "description": "Change the status, next step, or next step due date of an existing application. Only the fields you pass are changed. Find the application's id with run_sql first.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "id": {"type": "integer", "description": "The application's id."},
+                "status": {"type": "string", "enum": ["saved", "applied", "recruiter screen", "interviewing", "rejected", "offer"]},
+                "next_step": {"type": "string"},
+                "next_step_due": {"type": "string", "description": "As YYYY-MM-DD."},
+            },
+            "required": ["id"],
+        },
+    },
+    {
+        "name": "add_note",
+        "description": "Save a note about an application, like something a recruiter said. Find the application's id with run_sql first.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "application_id": {"type": "integer"},
+                "body": {"type": "string", "description": "The note text."},
+            },
+            "required": ["application_id", "body"],
+        },
+    },
 ]
 
 TOOL_FUNCTIONS = {
     "describe_tables": describe_tables,
     "run_sql": run_sql,
     "read_definitions": read_definitions,
+    "add_application": add_application,
+    "update_application": update_application,
+    "add_note": add_note,
 }
 
 client = anthropic.Anthropic()
