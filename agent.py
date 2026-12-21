@@ -136,17 +136,25 @@ TOOL_FUNCTIONS = {
 
 client = anthropic.Anthropic()
 
+WRITE_TOOLS = {"add_application", "update_application", "add_note"}
+
+def approved(block):
+    print(f"  ✋ Claude wants to run {block.name}:")
+    for key, value in block.input.items():
+        print(f"     {key}: {value}")
+    return input("  Save this? (y/n) ").strip().lower() == "y"
 
 def run_tool(block):
     func = TOOL_FUNCTIONS.get(block.name)
     if func is None:
         return {"type": "tool_result", "tool_use_id": block.id, "content": f"Unknown tool: {block.name}", "is_error": True}
+    if block.name in WRITE_TOOLS and not approved(block):
+        return {"type": "tool_result", "tool_use_id": block.id, "content": "I declined this change. Don't retry it. Ask me what I want instead.", "is_error": True}
     try:
         result = func(**block.input)
     except Exception as error:
         return {"type": "tool_result", "tool_use_id": block.id, "content": f"Tool failed: {error}", "is_error": True}
     return {"type": "tool_result", "tool_use_id": block.id, "content": result}
-
 
 def run_turn(messages):
     for _ in range(MAX_TOOL_ROUNDS):
@@ -158,7 +166,12 @@ def run_turn(messages):
             messages=messages,
             cache_control={"type": "ephemeral"},
         )
+        
         messages.append({"role": "assistant", "content": response.content})
+
+        if response.stop_reason == "refusal":
+            print("Claude: I can't help with that one.")
+            return
 
         for block in response.content:
             if block.type == "text":
