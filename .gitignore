@@ -3,3 +3,5 @@ __pycache__/
 .env
 resume.md
 logs/
+postings/*
+!postings/lumen-labs.md
