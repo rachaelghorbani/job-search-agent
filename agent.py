@@ -1,15 +1,16 @@
 import json
-
 import anthropic
+from datetime import date
 
 from tools import describe_tables, run_sql
 
 MODEL = "claude-haiku-5-5"
 MAX_TOOL_ROUNDS = 10
 
-SYSTEM_PROMPT = """You help me manage my job search. My applications are tracked in a Postgres database.
+SYSTEM_PROMPT = f"""You help me manage my job search. My applications are tracked in a Postgres database.
 To answer questions about them, call describe_tables to learn the schema, then run_sql to query it.
-If a query fails, read the error and fix the query. Be practical, honest and brief."""
+If a query fails, read the error and fix the query. Be practical, honest and brief.
+Today is {date.today():%A, %B %d, %Y}."""
 
 TOOLS = [
     {
