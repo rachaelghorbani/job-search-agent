@@ -11,6 +11,8 @@ from urllib.parse import urlparse
 from bs4 import BeautifulSoup
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "dbname=job_search_test")
+READER_DATABASE_URL = os.environ.get("READER_DATABASE_URL", "dbname=job_search_test user=agent_reader")
+QUERY_TIMEOUT_MS = 5000
 MAX_ROWS = 100
 
 
@@ -34,7 +36,7 @@ def describe_tables():
 
 def run_sql(query):
     try:
-        with connect() as conn:
+        with psycopg.connect(READER_DATABASE_URL, options=f"-c statement_timeout={QUERY_TIMEOUT_MS}") as conn:
             conn.read_only = True
             cursor = conn.execute(query)
             if cursor.description is None:
