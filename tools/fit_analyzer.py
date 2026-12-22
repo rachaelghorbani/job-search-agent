@@ -2,7 +2,7 @@ import json
 
 import anthropic
 
-from tools import posting_path, read_resume
+from tools.postings import posting_path, read_resume
 
 MODEL = "claude-haiku-5-5"
 

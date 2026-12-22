@@ -1,7 +1,7 @@
 .venv/
 __pycache__/
 .env
-resume.md
+data/resume.md
 logs/
-postings/*
-!postings/lumen-labs.md
+data/postings/*
+!data/postings/lumen-labs.md
