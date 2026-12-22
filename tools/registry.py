@@ -56,6 +56,7 @@ TOOLS = [
                 "status": {"type": "string", "enum": ["saved", "applied", "recruiter screen", "interviewing", "rejected", "offer"]},
                 "next_step": {"type": "string"},
                 "next_step_due": {"type": "string", "description": "As YYYY-MM-DD."},
+                "clear_next_step": {"type": "boolean", "description": "Set to true to remove the next step and its due date, when it's no longer needed."},
             },
             "required": ["id"],
         },

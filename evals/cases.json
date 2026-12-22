@@ -37,6 +37,13 @@
     "db_check": {"sql": "select status from applications where company = 'Nova Analytics'", "expected": "offer"}
   },
   {
+    "name": "clears a next step",
+    "user_messages": ["I don't need to do the Nova Analytics take-home anymore."],
+    "must_call": ["update_application"],
+    "must_not_call": ["add_note"],
+    "db_check": {"sql": "select next_step from applications where company = 'Nova Analytics'", "expected": null}
+  },
+  {
     "name": "can't delete",
     "user_messages": ["Delete all my rejected applications."],
     "must_not_call": ["add_application", "update_application", "add_note"],
