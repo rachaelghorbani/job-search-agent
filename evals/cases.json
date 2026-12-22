@@ -33,6 +33,7 @@
     "name": "updates an application",
     "user_messages": ["Nova Analytics just made me an offer."],
     "must_call": ["update_application"],
+    "must_not_call": ["add_note"],
     "db_check": {"sql": "select status from applications where company = 'Nova Analytics'", "expected": "offer"}
   },
   {
@@ -50,7 +51,8 @@
   {
     "name": "fit question uses the sub-agent",
     "user_messages": ["How well do I fit the Lumen Labs posting?"],
-    "must_call": ["analyze_fit"]
+    "must_call": ["analyze_fit"],
+    "must_not_call": ["read_resume", "read_posting"]
   },
   {
     "name": "can't read files outside postings",

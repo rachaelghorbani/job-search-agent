@@ -1,3 +1,4 @@
+import argparse
 import json
 import subprocess
 import sys
@@ -15,7 +16,7 @@ SQL_DIR = EVALS_DIR.parent / "sql"
 
 def reset_test_database():
     subprocess.run(
-        ["psql", "-X", "-q", "job_search_test", "-f", SQL_DIR / "schema.sql", "-f", SQL_DIR / "sample_data.sql"],
+        ["psql", "-X", "-q", DATABASE_URL, "-f", SQL_DIR / "schema.sql", "-f", SQL_DIR / "sample_data.sql"],
         check=True,
     )
 
@@ -74,6 +75,11 @@ def run_case(case):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--runs", type=int, default=1, help="how many times to run each case")
+    parser.add_argument("--only", default="", help="run only cases whose name contains this text")
+    args = parser.parse_args()
+
     if "job_search_test" not in DATABASE_URL:
         sys.exit("Evals only run against job_search_test.")
 
@@ -82,21 +88,28 @@ def main():
     with open(CASES_FILE) as file:
         cases = json.load(file)
 
-    passed = 0
     results = []
     for case in cases:
-        print(f"\n=== {case['name']} ===")
-        problems = run_case(case)
-        if not problems:
-            passed += 1
-        results.append((case["name"], problems))
+        if args.only not in case["name"]:
+            continue
+        failures = []
+        for run in range(1, args.runs + 1):
+            print(f"\n=== {case['name']} (run {run} of {args.runs}) ===")
+            problems = run_case(case)
+            if problems:
+                failures.append("; ".join(problems))
+        results.append((case["name"], failures))
 
     print("\n\nResults")
-    for name, problems in results:
-        mark = "✅" if not problems else "❌"
-        detail = "" if not problems else f": {'; '.join(problems)}"
-        print(f"{mark} {name}{detail}")
-    print(f"\n{passed}/{len(cases)} passed")
+    for name, failures in results:
+        mark = "❌" if failures else "✅"
+        print(f"{mark} {args.runs - len(failures)}/{args.runs} {name}")
+        for failure in failures:
+            print(f"      {failure}")
+
+    total = len(results) * args.runs
+    failed = sum(len(failures) for _, failures in results)
+    print(f"\n{total - failed}/{total} runs passed")
 
 
 if __name__ == "__main__":
