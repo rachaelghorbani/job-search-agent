@@ -40,7 +40,7 @@ flowchart LR
 - **Reads are flexible, writes are not.** Claude can write any `select`, but it can only change data through three fixed functions: `add_application`, `update_application` and `add_note`.
 - **Shared definitions.** `data/definitions.md` says what words like "stale" and "due this week" mean, so the agent looks them up instead of guessing.
 - **A sub-agent for fit questions.** `analyze_fit` makes a separate Claude call with the full posting and resume, and returns a short summary. The main conversation stays small.
-- **Finding jobs is a pipeline, not a chat.** `find_jobs` downloads the latest "Who is hiring?" thread from Hacker News. Code drops the posts that don't mention remote work, a small model screens the rest in batches, and a stronger model picks up to 5. Code then checks that each contact and link really appears in the post, and drops jobs whose page is gone.
+- **Finding jobs is a pipeline, not a chat.** `find_jobs` downloads the latest "Who is hiring?" thread from Hacker News. Code drops the posts that don't mention remote work, a small model screens the rest in batches, and a stronger model picks up to 5. Code then checks that each contact and link really appears in the post, and drops jobs whose page is gone. It never visits LinkedIn: it only builds people-search links for me to open myself.
 
 ## Guardrails
 
@@ -109,6 +109,7 @@ DATABASE_URL="dbname=job_search" READER_DATABASE_URL="dbname=job_search user=age
 ## Known limits
 
 - The eval suite is small. Passing it means these 13 cases work, not that the agent is always right.
+- Fit answers sometimes mix up facts from different projects on the resume, like crediting one project with another's tools or numbers. The judge failed 3 of the latest 11 runs, after 10 of 10 passed earlier.
 - Fit answers can stretch a very short resume. With a two-line one, the judge failed 2 of 11 runs, for example for turning "Ruby on Rails and Postgres" into owning features "from the database up".
 - Conversations aren't saved. Each run starts fresh.
 - Pages that need JavaScript can't be read, except postings on Ashby, which come from its public API.

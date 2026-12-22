@@ -2,6 +2,7 @@ import json
 import re
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from urllib.parse import urlencode
 
 import anthropic
 import httpx
@@ -125,6 +126,11 @@ def screen(posts):
     return [post for post in posts if post["id"] in keep]
 
 
+def linkedin_search(company, job_title):
+    query = urlencode({"keywords": f"{company} {job_title}"})
+    return f"https://www.linkedin.com/search/results/people/?{query}"
+
+
 def rank(posts):
     if not posts:
         return []
@@ -140,6 +146,8 @@ def rank(posts):
         pick["contact"] = pick["contact"] or "None in the post"
         pick["posted_by"] = f"https://news.ycombinator.com/user?id={post['posted_by']}"
         pick["post_url"] = f"https://news.ycombinator.com/item?id={post['id']}"
+        pick["find_recruiter"] = linkedin_search(pick["company"], "recruiter")
+        pick["find_manager"] = linkedin_search(pick["company"], "engineering manager")
         picks.append(pick)
 
     with ThreadPoolExecutor() as pool:

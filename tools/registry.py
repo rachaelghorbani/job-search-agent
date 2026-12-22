@@ -116,7 +116,7 @@ TOOLS = [
     },
     {
         "name": "find_jobs",
-        "description": "Find new job openings that fit my resume and preferences, from the latest monthly 'Who is hiring?' thread on Hacker News. Returns up to 5 picks, best first, each with why it fits, the biggest concern, a contact if the post gives one, links, and whether the job page is still open. Closed jobs are left out and listed separately. Takes about a minute. Use this when I ask you to find me jobs. Show every pick with its concern, contact, job_url if there is one, post_url, and job_link status. Don't add anything to the tracker unless I ask.",
+        "description": "Find new job openings that fit my resume and preferences, from the latest monthly 'Who is hiring?' thread on Hacker News. Returns up to 5 picks, best first, each with why it fits, the biggest concern, a contact if the post gives one, links, and whether the job page is still open. Closed jobs are left out and listed separately. Takes about a minute. Use this when I ask you to find me jobs. Show every pick with its concern, contact, job_url if there is one, post_url, job_link status, and the find_recruiter and find_manager links, which are LinkedIn searches for me to click. Never say who those searches will find. Don't add anything to the tracker unless I ask.",
         "input_schema": {"type": "object", "properties": {}},
     },
 ]
