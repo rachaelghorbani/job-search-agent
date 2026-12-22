@@ -76,7 +76,7 @@ def main():
     messages = []
     while True:
         text = input("You: ")
-        if text == "quit":
+        if text.strip().lower() in ("quit", "exit"):
             break
         if not text.strip():
             continue
