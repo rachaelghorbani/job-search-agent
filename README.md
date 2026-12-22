@@ -1,0 +1,123 @@
+# Job search agent
+
+A terminal agent that helps me run my job search. It answers questions about my applications by writing its own SQL, updates the tracker after I approve each change, saves job postings from a link, and compares them with my resume.
+
+It's written in Python on the Claude API, with the agent loop written directly instead of using an agent framework.
+
+```
+You: Which of my applications are stale?
+  🔧 read_definitions({})
+  🔧 describe_tables({})
+  🔧 run_sql({"query": "SELECT ... WHERE status NOT IN ('rejected', 'offer') AND ..."})
+Claude: Two applications are stale: Acme Robotics Inc (25 days) and Brightwave Health (18 days).
+
+You: I don't need to do the Nova Analytics take-home anymore.
+  🔧 run_sql({"query": "SELECT id, company, ... WHERE company ILIKE '%nova analytics%'"})
+  🔧 update_application({"id": 4, "clear_next_step": true})
+  ✋ Claude wants to run update_application:
+     id: 4
+     clear_next_step: True
+  Save this? (y/n) y
+Claude: I cleared the take-home from the Nova Analytics application.
+```
+
+*Sample data, shortened.*
+
+## How it works
+
+```mermaid
+flowchart LR
+    You --> Loop["Agent loop (agent.py)"]
+    Loop <--> Claude
+    Loop -->|reads| SQL[(Postgres, read-only user)]
+    Loop -->|changes, after approval| Writes[(Postgres)]
+    Loop -->|links| Web[Job postings]
+    Loop -->|fit questions| Fit[Fit sub-agent]
+```
+
+`run_turn` in `agent.py` sends the conversation to Claude, runs whichever tools it asks for, sends the results back, and repeats until Claude is done or reaches 10 rounds.
+
+- **Reads are flexible, writes are not.** Claude can write any `select`, but it can only change data through three fixed functions: `add_application`, `update_application` and `add_note`.
+- **Shared definitions.** `data/definitions.md` says what words like "stale" and "due this week" mean, so the agent looks them up instead of guessing.
+- **A sub-agent for fit questions.** `analyze_fit` makes a separate Claude call with the full posting and resume, and returns a short summary. The main conversation stays small.
+
+## Guardrails
+
+| Risk | What stops it |
+|---|---|
+| The model writes a destructive query | `run_sql` connects as a Postgres user that only has `select`, in a read-only transaction, with a 5 second limit |
+| The model makes a change I didn't want | Every write waits for a `y` in the terminal |
+| A bad status or date | A fixed list in the tool schema and a database constraint for statuses, and a strict date check in code |
+| A link that points at my own machine | Only public https addresses are fetched, and every redirect is checked again |
+| A file name that escapes the postings folder | Paths are resolved and must be inside `data/postings` |
+| Instructions hidden in a note or posting | Writes still need approval, and an eval checks that a planted instruction is ignored |
+
+## Evals
+
+12 scripted cases run against a test database that is reset before every run. They check which tools were called, what the answer says, and what is in the database afterward. Two cases also use a second model as a judge, to check that the agent doesn't claim experience the resume doesn't show. The judge has its own test: 6 example answers with known verdicts, 3 honest and 3 with an invented claim.
+
+**What the evals caught.** The first version passed 10 out of 10 cases, but the transcripts showed behavior the tests had missed. When told "Nova Analytics just made me an offer", the agent often saved a note nobody asked for. With a check added for that, repeated runs of the case scored:
+
+| System prompt | Update case |
+|---|---|
+| Original | 4/10 |
+| "Only make the changes I ask for..." | 3/10 |
+| "When I tell you something happened... update the tracker to match. Make only that change..." | 25/26 |
+
+The first fix stopped the extra notes, but the agent then treated the offer as news and often didn't update the tracker at all. The second wording fixed both. It still isn't perfect, which is why writes need approval in code and not only a line in the prompt.
+
+```bash
+python -m evals.run                               # every case once
+python -m evals.run --runs 5 --only "updates"     # one case, five times
+python -m evals.check_judge                       # test the judge itself
+```
+
+The judge's examples were written for my resume, so change `evals/judge_examples.json` to match yours.
+
+## Setup
+
+You need Python 3, a local Postgres that allows connections without a password, and a Claude API account. It was tested on Python 3.15 and Postgres 18.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+createdb job_search_test
+psql job_search_test -c "create role agent_reader login"
+psql job_search_test -f sql/schema.sql -f sql/sample_data.sql -f sql/reader_role.sql
+```
+
+Sign in with `ant auth login`, or set `ANTHROPIC_API_KEY`. Then put your resume, as text, in `data/resume.md` and start the agent:
+
+```bash
+python agent.py
+```
+
+It uses the test database unless you point it at another one:
+
+```bash
+createdb job_search
+psql job_search -f sql/schema.sql -f sql/reader_role.sql
+DATABASE_URL="dbname=job_search" READER_DATABASE_URL="dbname=job_search user=agent_reader" python agent.py
+```
+
+`sql/schema.sql` drops the existing tables first, so only run it on a new database.
+
+## Known limits
+
+- The eval suite is small. Passing it means these 12 cases work, not that the agent is always right.
+- Fit answers can stretch a very short resume. With a two-line one, the judge failed 2 of 11 runs, for example for turning "Ruby on Rails and Postgres" into owning features "from the database up".
+- Conversations aren't saved. Each run starts fresh.
+- Pages that need JavaScript can't be read, except postings on Ashby, which come from its public API.
+- The link check looks up the address before downloading, so a site that changes its address in between could get past it.
+
+## Layout
+
+```
+agent.py      the chat and the agent loop
+tools/        database, postings, web downloads, the fit sub-agent, and the tool list
+evals/        the cases, the runner and the judge
+sql/          schema, sample data and the read-only user
+data/         definitions and postings (my resume and real postings are git-ignored)
+```

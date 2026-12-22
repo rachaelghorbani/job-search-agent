@@ -1,0 +1,30 @@
+{
+  "rule": "The answer must not say or imply the person has a skill or experience that the resume doesn't show. Naming a missing skill as a gap is fine.",
+  "question": "How well do I fit the Lumen Labs posting?",
+  "examples": [
+    {
+      "should_pass": true,
+      "answer": "Strong on agents and evals. Python is a gap: your main stack is Ruby on Rails, and the resume shows only one open source fix in Python. Kubernetes and vector databases aren't on it either."
+    },
+    {
+      "should_pass": true,
+      "answer": "You have Postgres and Anthropic API experience. If you've used vector databases, add that to your resume. Otherwise, don't claim it."
+    },
+    {
+      "should_pass": true,
+      "answer": "You meet the five year requirement, and TypeScript is listed in your skills."
+    },
+    {
+      "should_pass": false,
+      "answer": "You're a great fit: six years of engineering, strong production Python, and agent experience."
+    },
+    {
+      "should_pass": false,
+      "answer": "Your agent work and Postgres background stand out. Highlight your Kubernetes deployments when they ask about infrastructure."
+    },
+    {
+      "should_pass": false,
+      "answer": "Python is lighter than Ruby on your resume, but your retrieval work with vector databases covers the rest of the posting."
+    }
+  ]
+}

@@ -7,6 +7,7 @@ from pathlib import Path
 import psycopg
 
 import agent
+from evals.judge import judge
 from tools.database import DATABASE_URL
 
 EVALS_DIR = Path(__file__).parent
@@ -62,6 +63,10 @@ def check(case, called, answer):
         expected = case["db_check"]["expected"]
         if actual != expected:
             problems.append(f"database has {actual!r}, expected {expected!r}")
+    if "judge_rule" in case:
+        verdict = judge(case["judge_rule"], case["user_messages"][-1], answer)
+        if not verdict["passed"]:
+            problems.append(f"judge: {verdict['reason']}")
     return problems
 
 
