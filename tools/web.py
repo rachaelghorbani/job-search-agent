@@ -29,16 +29,34 @@ def fetch_ashby_posting(url):
     return ""
 
 
-def fetch_page_text(url):
+def fetch_page(url):
     for _ in range(MAX_REDIRECTS):
+        if not is_public_https_url(url):
+            raise ValueError("The link isn't a public https address.")
         response = httpx.get(url, timeout=20)
         if not response.is_redirect:
-            break
+            return response
         url = str(response.next_request.url)
-        if not is_public_https_url(url):
-            raise ValueError("The link redirected to a private address.")
-    else:
-        raise ValueError("Too many redirects.")
+    raise ValueError("Too many redirects.")
+
+
+def job_link_status(url):
+    if not url:
+        return "no job link in the post"
+    try:
+        response = fetch_page(url)
+    except (httpx.HTTPError, ValueError):
+        return "couldn't check"
+    # Greenhouse sends closed jobs to the company's job list with error=true instead of a 404.
+    if response.status_code in (404, 410) or "error=true" in str(response.url):
+        return "closed"
+    if response.is_success:
+        return "open"
+    return "couldn't check"
+
+
+def fetch_page_text(url):
+    response = fetch_page(url)
     response.raise_for_status()
     soup = BeautifulSoup(response.text, "html.parser")
     for tag in soup(["script", "style", "nav", "header", "footer"]):

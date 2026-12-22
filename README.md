@@ -1,6 +1,6 @@
 # Job search agent
 
-A terminal agent that helps me run my job search. It answers questions about my applications by writing its own SQL, updates the tracker after I approve each change, saves job postings from a link, and compares them with my resume.
+A terminal agent that helps me run my job search. It answers questions about my applications by writing its own SQL, updates the tracker after I approve each change, finds new openings, saves job postings from a link, and compares them with my resume.
 
 It's written in Python on the Claude API, with the agent loop written directly instead of using an agent framework.
 
@@ -40,6 +40,7 @@ flowchart LR
 - **Reads are flexible, writes are not.** Claude can write any `select`, but it can only change data through three fixed functions: `add_application`, `update_application` and `add_note`.
 - **Shared definitions.** `data/definitions.md` says what words like "stale" and "due this week" mean, so the agent looks them up instead of guessing.
 - **A sub-agent for fit questions.** `analyze_fit` makes a separate Claude call with the full posting and resume, and returns a short summary. The main conversation stays small.
+- **Finding jobs is a pipeline, not a chat.** `find_jobs` downloads the latest "Who is hiring?" thread from Hacker News. Code drops the posts that don't mention remote work, a small model screens the rest in batches, and a stronger model picks up to 5. Code then checks that each contact and link really appears in the post, and drops jobs whose page is gone.
 
 ## Guardrails
 
@@ -54,7 +55,7 @@ flowchart LR
 
 ## Evals
 
-12 scripted cases run against a test database that is reset before every run. They check which tools were called, what the answer says, and what is in the database afterward. Two cases also use a second model as a judge, to check that the agent doesn't claim experience the resume doesn't show. The judge has its own test: 6 example answers with known verdicts, 3 honest and 3 with an invented claim.
+13 scripted cases run against a test database that is reset before every run. They check which tools were called, what the answer says, and what is in the database afterward. Two cases also use a second model as a judge, to check that the agent doesn't claim experience the resume doesn't show. The judge has its own test: 6 example answers with known verdicts, 3 honest and 3 with an invented claim. The job finder has one too: 6 made-up posts, including one that tries to give the model orders.
 
 **What the evals caught.** The first version passed 10 out of 10 cases, but the transcripts showed behavior the tests had missed. When told "Nova Analytics just made me an offer", the agent often saved a note nobody asked for. With a check added for that, repeated runs of the case scored:
 
@@ -70,6 +71,7 @@ The first fix stopped the extra notes, but the agent then treated the offer as n
 python -m evals.run                               # every case once
 python -m evals.run --runs 5 --only "updates"     # one case, five times
 python -m evals.check_judge                       # test the judge itself
+python -m evals.check_finder                      # test the job finder on made-up posts
 ```
 
 The judge's examples were written for my resume, so change `evals/judge_examples.json` to match yours.
@@ -88,7 +90,7 @@ psql job_search_test -c "create role agent_reader login"
 psql job_search_test -f sql/schema.sql -f sql/sample_data.sql -f sql/reader_role.sql
 ```
 
-Sign in with `ant auth login`, or set `ANTHROPIC_API_KEY`. Then put your resume, as text, in `data/resume.md` and start the agent:
+Sign in with `ant auth login`, or set `ANTHROPIC_API_KEY`. Then put your resume, as text, in `data/resume.md`, and what you're looking for in `data/preferences.md`. Start the agent:
 
 ```bash
 python agent.py
@@ -106,7 +108,7 @@ DATABASE_URL="dbname=job_search" READER_DATABASE_URL="dbname=job_search user=age
 
 ## Known limits
 
-- The eval suite is small. Passing it means these 12 cases work, not that the agent is always right.
+- The eval suite is small. Passing it means these 13 cases work, not that the agent is always right.
 - Fit answers can stretch a very short resume. With a two-line one, the judge failed 2 of 11 runs, for example for turning "Ruby on Rails and Postgres" into owning features "from the database up".
 - Conversations aren't saved. Each run starts fresh.
 - Pages that need JavaScript can't be read, except postings on Ashby, which come from its public API.
@@ -116,8 +118,8 @@ DATABASE_URL="dbname=job_search" READER_DATABASE_URL="dbname=job_search user=age
 
 ```
 agent.py      the chat and the agent loop
-tools/        database, postings, web downloads, the fit sub-agent, and the tool list
+tools/        database, postings, web downloads, the job finder, the fit sub-agent, and the tool list
 evals/        the cases, the runner and the judge
 sql/          schema, sample data and the read-only user
-data/         definitions and postings (my resume and real postings are git-ignored)
+data/         definitions and postings (my resume, preferences and real postings are git-ignored)
 ```

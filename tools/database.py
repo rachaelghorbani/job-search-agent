@@ -82,10 +82,10 @@ def add_application(company, role, status, next_step=None, next_step_due=None):
     return write_one(
         """
         insert into applications (company, role, status, applied_on, next_step, next_step_due)
-        values (%s, %s, %s, current_date, %s, %s)
+        values (%s, %s, %s, case when %s = 'saved' then null else current_date end, %s, %s)
         returning *
         """,
-        (company, role, status, next_step, next_step_due),
+        (company, role, status, status, next_step, next_step_due),
     )
 
 
@@ -96,12 +96,13 @@ def update_application(id, status=None, next_step=None, next_step_due=None, clea
         """
         update applications
         set status = coalesce(%s, status),
+            applied_on = case when %s = 'applied' then coalesce(applied_on, current_date) else applied_on end,
             next_step = case when %s then null else coalesce(%s, next_step) end,
             next_step_due = case when %s then null else coalesce(%s, next_step_due) end
         where id = %s
         returning *
         """,
-        (status, clear_next_step, next_step, clear_next_step, next_step_due, id),
+        (status, status, clear_next_step, next_step, clear_next_step, next_step_due, id),
     )
 
 

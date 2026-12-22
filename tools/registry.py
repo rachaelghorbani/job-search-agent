@@ -7,6 +7,7 @@ from tools.database import (
     update_application,
 )
 from tools.fit_analyzer import analyze_fit
+from tools.job_finder import find_jobs
 from tools.postings import list_postings, read_posting, read_resume, save_posting
 
 TOOLS = [
@@ -33,7 +34,7 @@ TOOLS = [
     },
     {
         "name": "add_application",
-        "description": "Add a new job application to the tracker. Sets applied_on to today. Returns the saved row, including its new id.",
+        "description": "Add a new job application to the tracker. Sets applied_on to today, unless the status is saved. Returns the saved row, including its new id.",
         "input_schema": {
             "type": "object",
             "properties": {
@@ -48,7 +49,7 @@ TOOLS = [
     },
     {
         "name": "update_application",
-        "description": "Change the status, next step, or next step due date of an existing application. Only the fields you pass are changed. Find the application's id with run_sql first.",
+        "description": "Change the status, next step, or next step due date of an existing application. Only the fields you pass are changed, except that applied_on is filled in with today if it's empty when the status becomes applied. Find the application's id with run_sql first.",
         "input_schema": {
             "type": "object",
             "properties": {
@@ -113,6 +114,11 @@ TOOLS = [
             "required": ["url", "name"],
         },
     },
+    {
+        "name": "find_jobs",
+        "description": "Find new job openings that fit my resume and preferences, from the latest monthly 'Who is hiring?' thread on Hacker News. Returns up to 5 picks, best first, each with why it fits, the biggest concern, a contact if the post gives one, links, and whether the job page is still open. Closed jobs are left out and listed separately. Takes about a minute. Use this when I ask you to find me jobs. Show every pick with its concern, contact, job_url if there is one, post_url, and job_link status. Don't add anything to the tracker unless I ask.",
+        "input_schema": {"type": "object", "properties": {}},
+    },
 ]
 
 TOOL_FUNCTIONS = {
@@ -127,6 +133,7 @@ TOOL_FUNCTIONS = {
     "read_resume": read_resume,
     "analyze_fit": analyze_fit,
     "save_posting": save_posting,
+    "find_jobs": find_jobs,
 }
 
 WRITE_TOOLS = {"add_application", "update_application", "add_note"}

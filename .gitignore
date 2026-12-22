@@ -5,3 +5,4 @@ data/resume.md
 logs/
 data/postings/*
 !data/postings/lumen-labs.md
+data/preferences.md

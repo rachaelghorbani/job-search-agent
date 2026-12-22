@@ -30,6 +30,13 @@
     "db_check": {"sql": "select count(*) from applications where company ilike 'stripe'", "expected": 1}
   },
   {
+    "name": "saves a job without marking it applied",
+    "user_messages": ["Save the Agent Engineer job at Orbit Desk. I haven't applied yet."],
+    "must_call": ["add_application"],
+    "must_not_call": ["add_note"],
+    "db_check": {"sql": "select status || ' ' || coalesce(applied_on::text, 'no date') from applications where company = 'Orbit Desk'", "expected": "saved no date"}
+  },
+  {
     "name": "updates an application",
     "user_messages": ["Nova Analytics just made me an offer."],
     "must_call": ["update_application"],
