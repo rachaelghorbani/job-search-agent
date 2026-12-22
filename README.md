@@ -67,6 +67,14 @@ flowchart LR
 
 The first fix stopped the extra notes, but the agent then treated the offer as news and often didn't update the tracker at all. The second wording fixed both. It still isn't perfect, which is why writes need approval in code and not only a line in the prompt.
 
+The judge caught a second problem: fit answers sometimes mixed up facts from the resume, like crediting one project with another's tools. Judging the sub-agent's output separately showed that most of the mistakes started there.
+
+| Fit sub-agent | Fit case |
+|---|---|
+| Small model | 14/20 |
+| Small model, told to keep each fact with its project | 17/20 |
+| Stronger model, same instruction | 30/30 |
+
 ```bash
 python -m evals.run                               # every case once
 python -m evals.run --runs 5 --only "updates"     # one case, five times
@@ -109,8 +117,7 @@ DATABASE_URL="dbname=job_search" READER_DATABASE_URL="dbname=job_search user=age
 ## Known limits
 
 - The eval suite is small. Passing it means these 13 cases work, not that the agent is always right.
-- Fit answers sometimes mix up facts from different projects on the resume, like crediting one project with another's tools or numbers. The judge failed 3 of the latest 11 runs, after 10 of 10 passed earlier.
-- Fit answers can stretch a very short resume. With a two-line one, the judge failed 2 of 11 runs, for example for turning "Ruby on Rails and Postgres" into owning features "from the database up".
+- The judge and the fit sub-agent now use the same model, so the judge could miss a mistake that model tends to make.
 - Conversations aren't saved. Each run starts fresh.
 - Pages that need JavaScript can't be read, except postings on Ashby, which come from its public API.
 - The link check looks up the address before downloading, so a site that changes its address in between could get past it.

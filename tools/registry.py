@@ -95,7 +95,7 @@ TOOLS = [
     },
     {
         "name": "analyze_fit",
-        "description": "Compare one saved posting with my resume and return my strengths, gaps, and what to highlight. Use this for any question about how well I fit a job.",
+        "description": "Compare one saved posting with my resume and return my strengths, gaps, and what to highlight. Use this for any question about how well I fit a job. Pass its points on as written: don't combine them or add details about my experience.",
         "input_schema": {
             "type": "object",
             "properties": {"posting_filename": {"type": "string", "description": "A name from list_postings."}},
