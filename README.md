@@ -2,7 +2,9 @@
 
 [![tests](https://github.com/rachaelghorbani/job-search-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/rachaelghorbani/job-search-agent/actions/workflows/tests.yml)
 
-A terminal agent that helps me run my job search. It answers questions about my applications by writing its own SQL, updates the tracker after I approve each change, finds new openings, saves job postings from a link, compares them with my resume, and drafts messages for me to send.
+An AI agent that helps me run my job search from the terminal. It can't change my application tracker without my approval, and it's tested for making up experience I don't have.
+
+It answers questions about my applications by writing its own SQL, finds new openings, saves job postings from a link, and compares jobs with my resume.
 
 It's written in Python on the Claude API, with the agent loop written directly instead of using an agent framework.
 
