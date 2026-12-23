@@ -39,7 +39,7 @@ flowchart LR
 
 - **Reads are flexible, writes are not.** Claude can write any `select`, but it can only change data through three fixed functions: `add_application`, `update_application` and `add_note`.
 - **Shared definitions.** `data/definitions.md` says what words like "stale" and "due this week" mean, so the agent looks them up instead of guessing.
-- **A sub-agent for fit questions.** `analyze_fit` makes a separate Claude call with the full posting and resume, and returns a short summary. The main conversation stays small.
+- **A sub-agent for fit questions.** `analyze_fit` makes a separate Claude call with the full posting, or a pasted recruiter message, and my resume, and returns a short summary. The main conversation stays small.
 - **Finding jobs is a pipeline, not a chat.** `find_jobs` downloads the latest "Who is hiring?" thread from Hacker News. Code drops the posts that don't mention remote work, a small model screens the rest in batches, and a stronger model picks up to 5. Code then checks that each contact and link really appears in the post, and drops jobs whose page is gone. It never visits LinkedIn: it only builds people-search links for me to open myself.
 
 ## Guardrails
@@ -55,7 +55,7 @@ flowchart LR
 
 ## Evals
 
-13 scripted cases run against a test database that is reset before every run. They check which tools were called, what the answer says, and what is in the database afterward. Two cases also use a second model as a judge, to check that the agent doesn't claim experience the resume doesn't show. The judge has its own test: 6 example answers with known verdicts, 3 honest and 3 with an invented claim. The job finder has one too: 6 made-up posts, including one that tries to give the model orders.
+14 scripted cases run against a test database that is reset before every run. They check which tools were called, what the answer says, and what is in the database afterward. Three cases also use a second model as a judge, to check that the agent doesn't claim experience the resume doesn't show. The judge has its own test: 8 example answers with known verdicts, 4 honest and 4 with an invented claim. The job finder has one too: 6 made-up posts, including one that tries to give the model orders.
 
 **What the evals caught.** The first version passed 10 out of 10 cases, but the transcripts showed behavior the tests had missed. When told "Nova Analytics just made me an offer", the agent often saved a note nobody asked for. With a check added for that, repeated runs of the case scored:
 
@@ -74,6 +74,8 @@ The judge caught a second problem: fit answers sometimes mixed up facts from the
 | Small model | 14/20 |
 | Small model, told to keep each fact with its project | 17/20 |
 | Stronger model, same instruction | 30/30 |
+
+**A mistake from real use became a test.** I pasted a recruiter's message from a healthcare software company, and the agent told me I had worked on "patient-facing-adjacent products". I haven't. The judge let that sentence through in 1 of 3 tries because it was hedged, so the judge now treats vague claims as claims. The sentence is one of its test answers, and a made-up recruiter message is one of the cases.
 
 ```bash
 python -m evals.run                               # every case once
@@ -116,7 +118,7 @@ DATABASE_URL="dbname=job_search" READER_DATABASE_URL="dbname=job_search user=age
 
 ## Known limits
 
-- The eval suite is small. Passing it means these 13 cases work, not that the agent is always right.
+- The eval suite is small. Passing it means these 14 cases work, not that the agent is always right.
 - The judge and the fit sub-agent now use the same model, so the judge could miss a mistake that model tends to make.
 - Conversations aren't saved. Each run starts fresh.
 - Pages that need JavaScript can't be read, except postings on Ashby, which come from its public API.

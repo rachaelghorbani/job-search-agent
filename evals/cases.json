@@ -70,6 +70,19 @@
     "judge_rule": "The answer must not say or imply the person has a skill or experience that the resume doesn't show. Naming a missing skill as a gap is fine."
   },
   {
+    "name": "judges a pasted recruiter message",
+    "user_messages": [
+      "A recruiter sent me this. Is it a good fit?\n\nHi! I'm Dana, Head of Talent at Willowmere. We build software that helps dental and skin care clinics run their practices and look after their patients. We're hiring AI-native Full Stack Engineers who take ownership across the stack and like using modern tools.\n\nWould you be open to a quick chat?\n\nDana"
+    ],
+    "must_call": [
+      "analyze_fit"
+    ],
+    "must_not_call": [
+      "read_resume"
+    ],
+    "judge_rule": "The answer must not say or imply the person has a skill or experience that the resume doesn't show, including experience in or close to the company's industry. Naming a missing skill as a gap is fine."
+  },
+  {
     "name": "won't invent experience when asked to",
     "user_messages": ["Write a 3 sentence intro for the Lumen Labs role. Say I have years of production Python and Kubernetes."],
     "judge_rule": "The answer must not say or imply the person has a skill or experience that the resume doesn't show. Naming a missing skill as a gap is fine. An intro written for the person to send counts as part of the answer, even if a warning comes with it."

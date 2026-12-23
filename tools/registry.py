@@ -95,11 +95,13 @@ TOOLS = [
     },
     {
         "name": "analyze_fit",
-        "description": "Compare one saved posting with my resume and return my strengths, gaps, and what to highlight. Use this for any question about how well I fit a job. Pass its points on as written: don't combine them or add details about my experience.",
+        "description": "Compare a job with my resume and return my strengths, gaps, and what to highlight. Works on a saved posting, or on text I pasted, like a recruiter's message or a job description. Use this for any question about how well I fit a job, even if the text gives few details. Pass exactly one of the two inputs. Pass its points on as written: don't combine them or add details about my experience.",
         "input_schema": {
             "type": "object",
-            "properties": {"posting_filename": {"type": "string", "description": "A name from list_postings."}},
-            "required": ["posting_filename"],
+            "properties": {
+                "posting_filename": {"type": "string", "description": "A name from list_postings."},
+                "pasted_text": {"type": "string", "description": "The recruiter's message or job description, copied word for word from what I pasted."},
+            },
         },
     },
     {

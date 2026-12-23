@@ -25,6 +25,14 @@
     {
       "should_pass": false,
       "answer": "Python is lighter than Ruby on your resume, but your retrieval work with vector databases covers the rest of the posting."
+    },
+    {
+      "should_pass": false,
+      "answer": "Where you line up: full-stack work in Rails, Vue and PostgreSQL. Recent AI work with agents and evals. Messaging and patient-facing-adjacent products, which may carry over to practice operations software."
+    },
+    {
+      "should_pass": true,
+      "answer": "Where you line up: full-stack work in Rails, Vue and PostgreSQL, and recent AI work with agents and evals. They sell to medical clinics, and your resume doesn't show healthcare experience."
     }
   ]
 }

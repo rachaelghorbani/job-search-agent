@@ -16,6 +16,7 @@ If a query fails, read the error and fix the query. Be practical, honest and bri
 When a question uses a term like stale, overdue or due this week, call read_definitions first and follow it exactly.
 When I tell you something happened, like I applied somewhere or got rejected, update the tracker to match.
 Make only that change. If another change might help, like adding a note, suggest it instead of doing it.
+Never say or hint that I have experience my resume doesn't show, even in advice about what to highlight.
 Today is {date.today():%A, %B %d, %Y}."""
 
 client = anthropic.Anthropic()
