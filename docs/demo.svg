@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 890 468" width="890" height="468" role="img" aria-label="Recording of the job search agent in a terminal: it finds stale applications, asks before clearing a next step, and compares a recruiter's message with a resume.">
+<style>text{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;fill:#e6edf3;white-space:pre}.cap{font:600 14px -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#c9d1d9}.tool{fill:#8b949e}.ask{fill:#e3b341}.yes{fill:#fff;font-weight:700}.hy{fill:#79c0ff;font-weight:700}.hc{fill:#7ee787;font-weight:700}
+@keyframes a0{0%,0.958%{opacity:0}0.982%,28.274%{opacity:1}28.298%,100%{opacity:0}}.a0{animation:a0 41.73s linear infinite}@keyframes t0{0%,1.438%{transform:translateX(0);animation-timing-function:steps(35)}4.373%,100%{transform:translateX(305.1px)}}.t0{animation:t0 41.73s infinite}@keyframes a1{0%,7.667%{opacity:0}7.691%,28.274%{opacity:1}28.298%,100%{opacity:0}}.a1{animation:a1 41.73s linear infinite}@keyframes a2{0%,9.105%{opacity:0}9.129%,28.274%{opacity:1}28.298%,100%{opacity:0}}.a2{animation:a2 41.73s linear infinite}@keyframes a3{0%,10.543%{opacity:0}10.567%,28.274%{opacity:1}28.298%,100%{opacity:0}}.a3{animation:a3 41.73s linear infinite}@keyframes a4{0%,12.699%{opacity:0}12.723%,28.274%{opacity:1}28.298%,100%{opacity:0}}.a4{animation:a4 41.73s linear infinite}@keyframes a5{0%,28.992%{opacity:0}29.016%,59.267%{opacity:1}59.291%,100%{opacity:0}}.a5{animation:a5 41.73s linear infinite}@keyframes t1{0%,29.472%{transform:translateX(0);animation-timing-function:steps(56)}34.168%,100%{transform:translateX(482.1px)}}.t1{animation:t1 41.73s infinite}@keyframes a6{0%,37.463%{opacity:0}37.487%,59.267%{opacity:1}59.291%,100%{opacity:0}}.a6{animation:a6 41.73s linear infinite}@keyframes a7{0%,38.900%{opacity:0}38.924%,59.267%{opacity:1}59.291%,100%{opacity:0}}.a7{animation:a7 41.73s linear infinite}@keyframes a8{0%,42.015%{opacity:0}42.039%,59.267%{opacity:1}59.291%,100%{opacity:0}}.a8{animation:a8 41.73s linear infinite}@keyframes a9{0%,46.088%{opacity:0}46.112%,59.267%{opacity:1}59.291%,100%{opacity:0}}.a9{animation:a9 41.73s linear infinite}@keyframes a10{0%,59.986%{opacity:0}60.010%,99.281%{opacity:1}99.305%,100%{opacity:0}}.a10{animation:a10 41.73s linear infinite}@keyframes a11{0%,65.976%{opacity:0}66.000%,99.281%{opacity:1}99.305%,100%{opacity:0}}.a11{animation:a11 41.73s linear infinite}@keyframes a12{0%,68.132%{opacity:0}68.156%,99.281%{opacity:1}99.305%,100%{opacity:0}}.a12{animation:a12 41.73s linear infinite}
+@media (prefers-reduced-motion:reduce){[class]{animation:none!important}.s0,.s1{display:none}}</style>
+<clipPath id="c"><rect x="0" y="44" width="878" height="418"/></clipPath>
+<rect width="890" height="468" rx="10" fill="#0d1117"/><path d="M0 10a10 10 0 0 1 10-10h870a10 10 0 0 1 10 10v34h-890z" fill="#21262d"/>
+<circle cx="20" cy="22" r="6" fill="#ff5f57"/><circle cx="40" cy="22" r="6" fill="#febc2e"/><circle cx="60" cy="22" r="6" fill="#28c840"/>
+<g class="s0"><text class="cap a0" x="445.0" y="27" text-anchor="middle">1/3  It looks up what “stale” means, then writes its own SQL</text>
+<text class="you a0" x="22" y="74" xml:space="preserve"><tspan class="hy">You:</tspan> Which of my applications are stale?</text>
+<g class="a0" clip-path="url(#c)"><rect class="t0" x="64.2" y="60" width="305.1" height="19" fill="#0d1117"/></g>
+<text class="tool a1" x="22" y="93" xml:space="preserve">  🔧 read_definitions({})</text>
+<text class="tool a2" x="22" y="112" xml:space="preserve">  🔧 describe_tables({})</text>
+<text class="tool a3" x="22" y="131" xml:space="preserve">  🔧 run_sql({&quot;query&quot;: &quot;SELECT id, company, role, status, applied_on, last_contact_on, COALESCE(last…</text>
+<text class="claude a4" x="22" y="150" xml:space="preserve"><tspan class="hc">Claude:</tspan> Two applications are stale:</text>
+<text class="claude a4" x="22" y="169" xml:space="preserve"></text>
+<text class="claude a4" x="22" y="188" xml:space="preserve">- Acme Robotics Inc, Software Engineer, AI Platform (status: applied). Last contact was November 28,</text>
+<text class="claude a4" x="22" y="207" xml:space="preserve">  25 days ago.</text>
+<text class="claude a4" x="22" y="226" xml:space="preserve">- Brightwave Health, Senior Backend Engineer (status: applied). Last contact was December 5, 18 days</text>
+<text class="claude a4" x="22" y="245" xml:space="preserve">  ago.</text>
+<text class="claude a4" x="22" y="264" xml:space="preserve"></text>
+<text class="claude a4" x="22" y="283" xml:space="preserve">Both are waiting to hear back, so a follow-up email to each recruiter would be reasonable. I can add</text>
+<text class="claude a4" x="22" y="302" xml:space="preserve">a next step for either one if you want.</text></g>
+<g class="s1"><text class="cap a5" x="445.0" y="27" text-anchor="middle">2/3  Nothing is saved until I say yes</text>
+<text class="you a5" x="22" y="74" xml:space="preserve"><tspan class="hy">You:</tspan> I don&#x27;t need to do the Nova Analytics take-home anymore.</text>
+<g class="a5" clip-path="url(#c)"><rect class="t1" x="64.2" y="60" width="482.1" height="19" fill="#0d1117"/></g>
+<text class="tool a6" x="22" y="93" xml:space="preserve">  🔧 run_sql({&quot;query&quot;: &quot;SELECT id, company, role, status, next_step, next_step_due FROM applications…</text>
+<text class="tool a7" x="22" y="112" xml:space="preserve">  🔧 update_application({&quot;id&quot;: 4, &quot;clear_next_step&quot;: true})</text>
+<text class="ask a7" x="22" y="131" xml:space="preserve">  ✋ Claude wants to run update_application:</text>
+<text class="ask a7" x="22" y="150" xml:space="preserve">     id: 4</text>
+<text class="ask a7" x="22" y="169" xml:space="preserve">     clear_next_step: True</text>
+<text class="ask a7" x="22" y="188" xml:space="preserve">  Save this? (y/n) </text>
+<text class="yes a8" x="182.2" y="188">y</text>
+<text class="claude a9" x="22" y="207" xml:space="preserve"><tspan class="hc">Claude:</tspan> I cleared the take-home next step for Nova Analytics (AI Engineer). It was due December 29,</text>
+<text class="claude a9" x="22" y="226" xml:space="preserve">so it no longer shows as overdue or due this week.</text>
+<text class="claude a9" x="22" y="245" xml:space="preserve"></text>
+<text class="claude a9" x="22" y="264" xml:space="preserve">The status is still &quot;interviewing.&quot; If you&#x27;ve also stopped pursuing the role, I can change it to</text>
+<text class="claude a9" x="22" y="283" xml:space="preserve">rejected or add a note about why. Tell me which you want, or if you&#x27;d rather tell Nova yourself</text>
+<text class="claude a9" x="22" y="302" xml:space="preserve">first, I can leave it as is.</text></g>
+<g class="s2"><text class="cap a10" x="445.0" y="27" text-anchor="middle">3/3  It checks a recruiter&#x27;s message against the resume, and says what&#x27;s missing</text>
+<text class="you a10" x="22" y="74" xml:space="preserve"><tspan class="hy">You:</tspan> A recruiter sent me this. Is it a good fit?</text>
+<text class="you a10" x="22" y="93" xml:space="preserve"></text>
+<text class="you a10" x="22" y="112" xml:space="preserve">Hi! I&#x27;m Dana, Head of Talent at Willowmere. We build software that helps dental and skin care</text>
+<text class="you a10" x="22" y="131" xml:space="preserve">clinics run their practices. We&#x27;re hiring AI-native Full Stack Engineers who take ownership across</text>
+<text class="you a10" x="22" y="150" xml:space="preserve">the stack. Open to a quick chat?</text>
+<text class="tool a11" x="22" y="169" xml:space="preserve">  🔧 analyze_fit({&quot;pasted_text&quot;: &quot;Hi! I&#x27;m Dana, Head of Talent at Willowmere. We build software that…</text>
+<text class="claude a12" x="22" y="188" xml:space="preserve"><tspan class="hc">Claude:</tspan> This looks like a reasonable fit on paper, though the message itself has little detail.</text>
+<text class="claude a12" x="22" y="207" xml:space="preserve"></text>
+<text class="claude a12" x="22" y="226" xml:space="preserve">Strengths: Your Claude API support agent at Harbor Learning (it handles 40% of tickets, with an eval</text>
+<text class="claude a12" x="22" y="245" xml:space="preserve">suite on every pull request) lines up with &quot;AI-native.&quot; Owning the billing system from the</text>
+<text class="claude a12" x="22" y="264" xml:space="preserve">PostgreSQL schema to the Vue screens matches &quot;ownership across the stack.&quot; Six years of full-stack</text>
+<text class="claude a12" x="22" y="283" xml:space="preserve">work in Rails, Vue and PostgreSQL is a solid base.</text>
+<text class="claude a12" x="22" y="302" xml:space="preserve"></text>
+<text class="claude a12" x="22" y="321" xml:space="preserve">Gaps: Your resume shows no experience in dental, skin care or other clinic software, so this would</text>
+<text class="claude a12" x="22" y="340" xml:space="preserve">be a new domain. The message also doesn&#x27;t mention seniority, tech stack, location or pay, so I can&#x27;t</text>
+<text class="claude a12" x="22" y="359" xml:space="preserve">judge those yet.</text>
+<text class="claude a12" x="22" y="378" xml:space="preserve"></text>
+<text class="claude a12" x="22" y="397" xml:space="preserve">If you want to reply, ask about the stack, seniority, location and pay before committing to a call.</text>
+<text class="claude a12" x="22" y="416" xml:space="preserve">Lead with the support agent work and the billing system if they ask about your background. I can</text>
+<text class="claude a12" x="22" y="435" xml:space="preserve">also save this as a tracker entry with a next step if you decide to pursue it.</text></g>
+</svg>

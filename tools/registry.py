@@ -9,6 +9,7 @@ from tools.database import (
 from tools.fit_analyzer import analyze_fit
 from tools.job_finder import find_jobs
 from tools.postings import list_postings, read_posting, read_resume, save_posting
+from tools.writer import draft_message
 
 TOOLS = [
     {
@@ -90,7 +91,7 @@ TOOLS = [
     },
     {
         "name": "read_resume",
-        "description": "Read my full resume. Use it when drafting something that needs my experience, like a cover letter.",
+        "description": "Read my full resume. Use it to answer a question about my experience. To write something for me, use draft_message instead.",
         "input_schema": {"type": "object", "properties": {}},
     },
     {
@@ -102,6 +103,19 @@ TOOLS = [
                 "posting_filename": {"type": "string", "description": "A name from list_postings."},
                 "pasted_text": {"type": "string", "description": "The recruiter's message or job description, copied word for word from what I pasted."},
             },
+        },
+    },
+    {
+        "name": "draft_message",
+        "description": "Write something for me to send, like an intro, a reply to a recruiter or a cover letter. It reads my resume itself. Use this every time I ask you to write or draft a message about me or a job. Show me the draft word for word, with anything it says it left out. Don't rewrite it or add claims. It only writes: I send messages myself.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "request": {"type": "string", "description": "What I asked for, in my own words, including length and tone."},
+                "posting_filename": {"type": "string", "description": "A name from list_postings, if the message is about a saved posting."},
+                "pasted_text": {"type": "string", "description": "The recruiter's message or job description I pasted, word for word, if there is one."},
+            },
+            "required": ["request"],
         },
     },
     {
@@ -134,6 +148,7 @@ TOOL_FUNCTIONS = {
     "read_posting": read_posting,
     "read_resume": read_resume,
     "analyze_fit": analyze_fit,
+    "draft_message": draft_message,
     "save_posting": save_posting,
     "find_jobs": find_jobs,
 }

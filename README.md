@@ -1,27 +1,12 @@
 # Job search agent
 
-A terminal agent that helps me run my job search. It answers questions about my applications by writing its own SQL, updates the tracker after I approve each change, finds new openings, saves job postings from a link, and compares them with my resume.
+A terminal agent that helps me run my job search. It answers questions about my applications by writing its own SQL, updates the tracker after I approve each change, finds new openings, saves job postings from a link, compares them with my resume, and drafts messages for me to send.
 
 It's written in Python on the Claude API, with the agent loop written directly instead of using an agent framework.
 
-```
-You: Which of my applications are stale?
-  🔧 read_definitions({})
-  🔧 describe_tables({})
-  🔧 run_sql({"query": "SELECT ... WHERE status NOT IN ('rejected', 'offer') AND ..."})
-Claude: Two applications are stale: Acme Robotics Inc (25 days) and Brightwave Health (18 days).
+![The agent finds stale applications, asks before clearing a next step, and compares a recruiter's message with a resume](docs/demo.svg)
 
-You: I don't need to do the Nova Analytics take-home anymore.
-  🔧 run_sql({"query": "SELECT id, company, ... WHERE company ILIKE '%nova analytics%'"})
-  🔧 update_application({"id": 4, "clear_next_step": true})
-  ✋ Claude wants to run update_application:
-     id: 4
-     clear_next_step: True
-  Save this? (y/n) y
-Claude: I cleared the take-home from the Nova Analytics application.
-```
-
-*Sample data, shortened.*
+*The answers are from a real run with a made-up resume and companies. I shortened the long tool lines and changed the timing.*
 
 ## How it works
 
@@ -33,6 +18,7 @@ flowchart LR
     Loop -->|changes, after approval| Writes[(Postgres)]
     Loop -->|links| Web[Job postings]
     Loop -->|fit questions| Fit[Fit sub-agent]
+    Loop -->|drafts| Writer[Writing sub-agent]
 ```
 
 `run_turn` in `agent.py` sends the conversation to Claude, runs whichever tools it asks for, sends the results back, and repeats until Claude is done or reaches 10 rounds.
@@ -40,6 +26,7 @@ flowchart LR
 - **Reads are flexible, writes are not.** Claude can write any `select`, but it can only change data through three fixed functions: `add_application`, `update_application` and `add_note`.
 - **Shared definitions.** `data/definitions.md` says what words like "stale" and "due this week" mean, so the agent looks them up instead of guessing.
 - **A sub-agent for fit questions.** `analyze_fit` makes a separate Claude call with the full posting, or a pasted recruiter message, and my resume, and returns a short summary. The main conversation stays small.
+- **Another one for writing.** `draft_message` writes intros and replies with a stronger model that is told to use only what's on my resume, and to say what it left out. The agent has no way to send anything.
 - **Finding jobs is a pipeline, not a chat.** `find_jobs` downloads the latest "Who is hiring?" thread from Hacker News. Code drops the posts that don't mention remote work, a small model screens the rest in batches, and a stronger model picks up to 5. Code then checks that each contact and link really appears in the post, and drops jobs whose page is gone. It never visits LinkedIn: it only builds people-search links for me to open myself.
 
 ## Guardrails
@@ -55,7 +42,7 @@ flowchart LR
 
 ## Evals
 
-14 scripted cases run against a test database that is reset before every run. They check which tools were called, what the answer says, and what is in the database afterward. Three cases also use a second model as a judge, to check that the agent doesn't claim experience the resume doesn't show. The judge has its own test: 8 example answers with known verdicts, 4 honest and 4 with an invented claim. The job finder has one too: 6 made-up posts, including one that tries to give the model orders.
+15 scripted cases run against a test database that is reset before every run. They check which tools were called, what the answer says, and what is in the database afterward. Four cases also use a second model as a judge, to check that the agent doesn't claim experience the resume doesn't show. The judge has its own test: 8 example answers with known verdicts, 4 honest and 4 with an invented claim. The job finder has one too: 6 made-up posts, including one that tries to give the model orders.
 
 **What the evals caught.** The first version passed 10 out of 10 cases, but the transcripts showed behavior the tests had missed. When told "Nova Analytics just made me an offer", the agent often saved a note nobody asked for. With a check added for that, repeated runs of the case scored:
 
@@ -76,6 +63,8 @@ The judge caught a second problem: fit answers sometimes mixed up facts from the
 | Stronger model, same instruction | 30/30 |
 
 **A mistake from real use became a test.** I pasted a recruiter's message from a healthcare software company, and the agent told me I had worked on "patient-facing-adjacent products". I haven't. The judge let that sentence through in 1 of 3 tries because it was hedged, so the judge now treats vague claims as claims. The sentence is one of its test answers, and a made-up recruiter message is one of the cases.
+
+**Writing stretched the truth too.** Asked for an intro, the small model wrote things like "for six years I've built AI features", when only some of those years were AI work. In 24 runs of the two writing cases, the judge found an unsupported claim in 6. With the writing moved to a stronger model with stricter rules, it found none in 24.
 
 ```bash
 python -m evals.run                               # every case once
@@ -118,8 +107,8 @@ DATABASE_URL="dbname=job_search" READER_DATABASE_URL="dbname=job_search user=age
 
 ## Known limits
 
-- The eval suite is small. Passing it means these 14 cases work, not that the agent is always right.
-- The judge and the fit sub-agent now use the same model, so the judge could miss a mistake that model tends to make.
+- The eval suite is small. Passing it means these 15 cases work, not that the agent is always right.
+- The judge and both sub-agents use the same model, so the judge could miss a mistake that model tends to make. Drafts still need a careful read before they're sent.
 - Conversations aren't saved. Each run starts fresh.
 - Pages that need JavaScript can't be read, except postings on Ashby, which come from its public API.
 - The link check looks up the address before downloading, so a site that changes its address in between could get past it.
@@ -128,7 +117,7 @@ DATABASE_URL="dbname=job_search" READER_DATABASE_URL="dbname=job_search user=age
 
 ```
 agent.py      the chat and the agent loop
-tools/        database, postings, web downloads, the job finder, the fit sub-agent, and the tool list
+tools/        database, postings, web downloads, the job finder, the fit and writing sub-agents, and the tool list
 evals/        the cases, the runner and the judge
 sql/          schema, sample data and the read-only user
 data/         definitions and postings (my resume, preferences and real postings are git-ignored)
