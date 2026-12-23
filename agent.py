@@ -1,7 +1,9 @@
 import json
+import sys
 from datetime import date
 
 import anthropic
+from prompt_toolkit import PromptSession
 
 from tools.registry import TOOL_FUNCTIONS, TOOLS, WRITE_TOOLS
 
@@ -73,9 +75,14 @@ def run_turn(messages):
 
 
 def main():
+    # input() would send each line of a pasted message separately. PromptSession keeps a paste together.
+    ask = PromptSession().prompt if sys.stdin.isatty() else input
     messages = []
     while True:
-        text = input("You: ")
+        try:
+            text = ask("You: ")
+        except (EOFError, KeyboardInterrupt):
+            break
         if text.strip().lower() in ("quit", "exit"):
             break
         if not text.strip():
