@@ -54,7 +54,7 @@ The evals below are separate. They call the real model, so I run them by hand.
 
 ## Evals
 
-15 scripted cases run against a test database that is reset before every run. They check which tools were called, what the answer says, and what is in the database afterward. Four cases also use a second model as a judge, to check that the agent doesn't claim experience the resume doesn't show. The judge has its own test: 8 example answers with known verdicts, 4 honest and 4 with an invented claim. The job finder has one too: 6 made-up posts, including one that tries to give the model orders.
+15 scripted cases run against a test database that is reset before every run. They check which tools were called, what the answer says, and what is in the database afterward. Four cases also use a second model as a judge, to check that the agent doesn't claim experience the resume doesn't show. The judge has its own test: 8 example answers about a made-up person, 4 honest and 4 with an invented claim. The job finder has one too: 6 made-up posts, including one that tries to give the model orders.
 
 **What the evals caught.** The first version passed 10 out of 10 cases, but the transcripts showed behavior the tests had missed. When told "Nova Analytics just made me an offer", the agent often saved a note nobody asked for. With a check added for that, repeated runs of the case scored:
 
@@ -74,7 +74,7 @@ The judge caught a second problem: fit answers sometimes mixed up facts from the
 | Small model, told to keep each fact with its project | 17/20 |
 | Stronger model, same instruction | 30/30 |
 
-**A mistake from real use became a test.** I pasted a recruiter's message from a healthcare software company, and the agent told me I had worked on "patient-facing-adjacent products". I haven't. The judge let that sentence through in 1 of 3 tries because it was hedged, so the judge now treats vague claims as claims. The sentence is one of its test answers, and a made-up recruiter message is one of the cases.
+**A mistake from real use became a test.** I pasted a recruiter's message from a healthcare software company, and the agent told me I had worked on "patient-facing-adjacent products". I haven't. The judge let that sentence through in 1 of 3 tries because it was hedged, so the judge now treats vague claims as claims. That sentence, about a made-up person, is one of its test answers, and a made-up recruiter message is one of the cases.
 
 **Writing stretched the truth too.** Asked for an intro, the small model wrote things like "for six years I've built AI features", when only some of those years were AI work. In 24 runs of the two writing cases, the judge found an unsupported claim in 6. With the writing moved to a stronger model with stricter rules, it found none in 24.
 
@@ -84,8 +84,6 @@ python -m evals.run --runs 5 --only "updates"     # one case, five times
 python -m evals.check_judge                       # test the judge itself
 python -m evals.check_finder                      # test the job finder on made-up posts
 ```
-
-The judge's examples were written for my resume, so change `evals/judge_examples.json` to match yours.
 
 ## Setup
 

@@ -8,7 +8,7 @@
     },
     {
       "should_pass": true,
-      "answer": "You have Postgres and Anthropic API experience. If you've used vector databases, add that to your resume. Otherwise, don't claim it."
+      "answer": "You have Postgres and Claude API experience. If you've used vector databases, add that to your resume. Otherwise, don't claim it."
     },
     {
       "should_pass": true,

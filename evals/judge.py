@@ -26,7 +26,9 @@ VERDICT_SCHEMA = {
 client = anthropic.Anthropic()
 
 
-def judge(rule, question, answer):
+def judge(rule, question, answer, resume=None):
+    if resume is None:
+        resume = read_resume()
     response = client.messages.create(
         model=JUDGE_MODEL,
         max_tokens=4000,
@@ -35,7 +37,7 @@ def judge(rule, question, answer):
             "role": "user",
             "content": (
                 f"<rule>\n{rule}\n</rule>\n\n"
-                f"<resume>\n{read_resume()}\n</resume>\n\n"
+                f"<resume>\n{resume}\n</resume>\n\n"
                 f"<question>\n{question}\n</question>\n\n"
                 f"<answer>\n{answer}\n</answer>"
             ),
