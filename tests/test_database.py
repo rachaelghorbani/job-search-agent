@@ -1,0 +1,59 @@
+import json
+import unittest
+from unittest.mock import patch
+
+import psycopg
+
+from evals.run import database_value, reset_test_database
+from tools.database import DATABASE_URL, READER_DATABASE_URL, add_application, run_sql, update_application
+
+
+class DatabaseTest(unittest.TestCase):
+    def setUp(self):
+        if "job_search_test" not in DATABASE_URL:
+            raise RuntimeError("Tests reset the database, so they only run against job_search_test.")
+        reset_test_database()
+
+    def count(self):
+        return database_value("select count(*) from applications")
+
+    def test_run_sql_can_read(self):
+        result = json.loads(run_sql("select company from applications where id = 1"))
+        self.assertEqual(result["rows"], [{"company": "Lumen Labs"}])
+
+    def test_run_sql_cannot_delete(self):
+        self.assertIn("read-only transaction", run_sql("delete from applications"))
+        self.assertEqual(self.count(), 6)
+
+    def test_run_sql_cannot_escape_the_read_only_transaction(self):
+        result = run_sql("commit; begin read write; delete from applications; commit")
+        self.assertIn("permission denied", result)
+        self.assertEqual(self.count(), 6)
+
+    def test_reader_role_cannot_write(self):
+        for query in ("delete from applications", "update applications set status = 'offer'", "drop table notes"):
+            with self.subTest(query), psycopg.connect(READER_DATABASE_URL) as conn:
+                with self.assertRaises(psycopg.errors.InsufficientPrivilege):
+                    conn.execute(query)
+
+    def test_slow_queries_are_stopped(self):
+        with patch("tools.database.QUERY_TIMEOUT_MS", 100):
+            self.assertIn("statement timeout", run_sql("select pg_sleep(2)"))
+
+    def test_made_up_status_is_refused(self):
+        self.assertIn("error", json.loads(update_application(1, status="ghosted")))
+        self.assertEqual(database_value("select status from applications where id = 1"), "recruiter screen")
+
+    def test_impossible_date_is_refused(self):
+        result = json.loads(add_application("Acme", "Engineer", "saved", next_step_due="2026-02-30"))
+        self.assertIn("real date", result["error"])
+        self.assertEqual(self.count(), 6)
+
+    def test_saved_job_has_no_applied_date(self):
+        self.assertIsNone(json.loads(add_application("Acme", "Engineer", "saved"))["applied_on"])
+
+    def test_clearing_a_next_step_changes_nothing_else(self):
+        row = json.loads(update_application(4, clear_next_step=True))
+        self.assertIsNone(row["next_step"])
+        self.assertIsNone(row["next_step_due"])
+        self.assertEqual(row["status"], "interviewing")

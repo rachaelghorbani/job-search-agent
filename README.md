@@ -1,5 +1,7 @@
 # Job search agent
 
+[![tests](https://github.com/rachaelghorbani/job-search-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/rachaelghorbani/job-search-agent/actions/workflows/tests.yml)
+
 A terminal agent that helps me run my job search. It answers questions about my applications by writing its own SQL, updates the tracker after I approve each change, finds new openings, saves job postings from a link, compares them with my resume, and drafts messages for me to send.
 
 It's written in Python on the Claude API, with the agent loop written directly instead of using an agent framework.
@@ -39,6 +41,16 @@ flowchart LR
 | A link that points at my own machine | Only public https addresses are fetched, and every redirect is checked again |
 | A file name that escapes the postings folder | Paths are resolved and must be inside `data/postings` |
 | Instructions hidden in a note or posting | Writes still need approval, and an eval checks that a planted instruction is ignored |
+
+## Tests
+
+The guardrails have ordinary tests that run on every push. They use a fake Claude, so they're free, take about a second, and need no API key. To check the tests themselves, I broke 16 guardrails one at a time, and each break made at least one test fail.
+
+```bash
+python -m unittest
+```
+
+The evals below are separate. They call the real model, so I run them by hand.
 
 ## Evals
 
@@ -119,6 +131,7 @@ DATABASE_URL="dbname=job_search" READER_DATABASE_URL="dbname=job_search user=age
 agent.py      the chat and the agent loop
 tools/        database, postings, web downloads, the job finder, the fit and writing sub-agents, and the tool list
 evals/        the cases, the runner and the judge
+tests/        tests for the guardrails, with no model calls
 sql/          schema, sample data and the read-only user
 data/         definitions and postings (my resume, preferences and real postings are git-ignored)
 ```
