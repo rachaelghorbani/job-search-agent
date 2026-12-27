@@ -6,3 +6,5 @@ logs/
 data/postings/*
 !data/postings/lumen-labs.md
 data/preferences.md
+data/prep/
+data/stories.md

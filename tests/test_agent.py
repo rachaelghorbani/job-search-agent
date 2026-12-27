@@ -25,8 +25,8 @@ class AgentTest(unittest.TestCase):
     def test_every_tool_has_a_function(self):
         self.assertEqual({tool["name"] for tool in TOOLS}, set(TOOL_FUNCTIONS))
 
-    def test_the_three_write_tools_need_approval(self):
-        self.assertEqual(WRITE_TOOLS, {"add_application", "update_application", "add_note"})
+    def test_the_write_tools_need_approval(self):
+        self.assertEqual(WRITE_TOOLS, {"add_application", "update_application", "add_note", "save_story"})
 
     def test_a_change_only_runs_after_y(self):
         for name in WRITE_TOOLS:

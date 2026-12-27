@@ -9,6 +9,8 @@ from tools.database import (
 from tools.fit_analyzer import analyze_fit
 from tools.job_finder import find_jobs
 from tools.postings import list_postings, read_posting, read_resume, save_posting
+from tools.prep import create_prep_doc
+from tools.stories import save_story
 from tools.writer import draft_message
 
 TOOLS = [
@@ -119,6 +121,32 @@ TOOLS = [
         },
     },
     {
+        "name": "create_prep_doc",
+        "description": "Research a company on the web and save a prep document for an interview or recruiter call: the company, my intro, what the call will cover, examples from my work, and questions to ask. Takes a minute or two. Use this when I ask to prep, or say I have a call coming up and need to get ready. First check list_postings for the company's posting, and use run_sql to find the application and its notes. If there's no posting, still make the document, and tell me a posting would make it better. Afterward, tell me the file name and the 2 or 3 most important points, without adding claims of your own, then ask me the question from its last section.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "company": {"type": "string"},
+                "posting_filename": {"type": "string", "description": "A name from list_postings, if the posting is saved."},
+                "pasted_text": {"type": "string", "description": "The job description or recruiter's message I pasted, word for word, if there is one."},
+                "what_i_know": {"type": "string", "description": "What I told you about the call or the recruiter, and any notes in the tracker about this application."},
+            },
+            "required": ["company"],
+        },
+    },
+    {
+        "name": "save_story",
+        "description": "Save a detail or story about my past work that isn't on my resume, so prep documents can use it. Use this when I tell you about something I did at work, like how a project went or what the result was. Keep my own words and numbers. Don't add, improve or guess anything.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "title": {"type": "string", "description": "A short title that names the project."},
+                "story": {"type": "string", "description": "What I told you, in my words."},
+            },
+            "required": ["title", "story"],
+        },
+    },
+    {
         "name": "save_posting",
         "description": "Download a job posting from a link and save it, so analyze_fit and read_posting can use it. Use this whenever I share a job posting link.",
         "input_schema": {
@@ -149,8 +177,10 @@ TOOL_FUNCTIONS = {
     "read_resume": read_resume,
     "analyze_fit": analyze_fit,
     "draft_message": draft_message,
+    "create_prep_doc": create_prep_doc,
+    "save_story": save_story,
     "save_posting": save_posting,
     "find_jobs": find_jobs,
 }
 
-WRITE_TOOLS = {"add_application", "update_application", "add_note"}
+WRITE_TOOLS = {"add_application", "update_application", "add_note", "save_story"}

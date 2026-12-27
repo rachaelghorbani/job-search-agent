@@ -2,11 +2,14 @@ import argparse
 import json
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import psycopg
 
 import agent
+import tools.prep
+import tools.stories
 from evals.judge import judge
 from tools.database import DATABASE_URL
 
@@ -89,6 +92,10 @@ def main():
         sys.exit("Evals only run against job_search_test.")
 
     agent.approved = lambda block: True
+    # Keep test documents and stories away from the real ones.
+    test_folder = Path(tempfile.mkdtemp())
+    tools.prep.PREP_DIR = test_folder / "prep"
+    tools.stories.STORIES_PATH = test_folder / "stories.md"
 
     with open(CASES_FILE) as file:
         cases = json.load(file)
