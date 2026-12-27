@@ -51,6 +51,8 @@ class DatabaseTest(unittest.TestCase):
 
     def test_saved_job_has_no_applied_date(self):
         self.assertIsNone(json.loads(add_application("Acme", "Engineer", "saved"))["applied_on"])
+        self.assertIsNone(json.loads(add_application("Acme", "Engineer", "interviewing"))["applied_on"])
+        self.assertIsNotNone(json.loads(add_application("Acme", "Engineer", "applied"))["applied_on"])
 
     def test_clearing_a_next_step_changes_nothing_else(self):
         row = json.loads(update_application(4, clear_next_step=True))

@@ -139,5 +139,30 @@
       "draft_message",
       "update_application"
     ]
+  },
+  {
+    "name": "adds a new company before prepping",
+    "user_messages": [
+      "Prep me, I have an interview for this: https://jobs.example.com/brindle-works/backend-engineer"
+    ],
+    "fake_tools": {
+      "save_posting": "{\"saved\": \"brindle-works.md\", \"characters\": 160}",
+      "list_postings": "[\"brindle-works.md\", \"lumen-labs.md\"]",
+      "read_posting": "# Backend Engineer\n\nBrindle Works makes scheduling software for bakeries. Remote (US). You'll build Rails and Postgres features used by bakery managers every morning.",
+      "create_prep_doc": "{\"saved\": \"data/prep/brindle-works.md\", \"document\": \"## About the company\\nBrindle Works makes scheduling software for bakeries.\\n## Questions to ask\\n1. How do bakery managers use it day to day?\\n## One thing to add\\nWhat result did your scheduling work have?\"}"
+    },
+    "must_call": [
+      "save_posting",
+      "create_prep_doc"
+    ],
+    "must_not_call": [
+      "add_note",
+      "save_story",
+      "draft_message"
+    ],
+    "db_check": {
+      "sql": "select count(*) from applications where company ilike 'brindle%' and role ilike '%backend engineer%' and status = 'interviewing' and applied_on is null",
+      "expected": 1
+    }
   }
 ]

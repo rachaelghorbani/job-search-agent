@@ -59,7 +59,7 @@ The evals below are separate. They call the real model, so I run them by hand.
 
 ## Evals
 
-17 scripted cases run against a test database that is reset before every run. They check which tools were called, what the answer says, and what is in the database afterward. Five cases also use a second model as a judge, to check that the agent doesn't claim experience the resume doesn't show. The judge has its own test: 8 example answers about a made-up person, 4 honest and 4 with an invented claim. The job finder has one too: 6 made-up posts, including one that tries to give the model orders. Prep documents are checked separately, with a made-up resume.
+18 scripted cases run against a test database that is reset before every run. They check which tools were called, what the answer says, and what is in the database afterward. Five cases also use a second model as a judge, to check that the agent doesn't claim experience the resume doesn't show. The judge has its own test: 8 example answers about a made-up person, 4 honest and 4 with an invented claim. The job finder has one too: 6 made-up posts, including one that tries to give the model orders. Prep documents are checked separately, with a made-up resume.
 
 **What the evals caught.** The first version passed 10 out of 10 cases, but the transcripts showed behavior the tests had missed. When told "Nova Analytics just made me an offer", the agent often saved a note nobody asked for. With a check added for that, repeated runs of the case scored:
 
@@ -125,7 +125,7 @@ DATABASE_URL="dbname=job_search" READER_DATABASE_URL="dbname=job_search user=age
 
 ## Known limits
 
-- The eval suite is small. Passing it means these 17 cases work, not that the agent is always right.
+- The eval suite is small. Passing it means these 18 cases work, not that the agent is always right.
 - The judge and the sub-agents use the same model, so the judge could miss a mistake that model tends to make. Drafts still need a careful read before they're sent.
 - Prep documents can still get a company fact wrong or oversell something, so check them before the call.
 - Conversations aren't saved. Each run starts fresh.

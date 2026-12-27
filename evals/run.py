@@ -4,6 +4,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 import psycopg
 
@@ -76,9 +77,12 @@ def check(case, called, answer):
 def run_case(case):
     reset_test_database()
     messages = []
-    for text in case["user_messages"]:
-        messages.append({"role": "user", "content": text})
-        agent.run_turn(messages)
+    # A case can replace slow or outside tools with a fixed answer.
+    fakes = {name: lambda answer=answer, **_: answer for name, answer in case.get("fake_tools", {}).items()}
+    with patch.dict(agent.TOOL_FUNCTIONS, fakes):
+        for text in case["user_messages"]:
+            messages.append({"role": "user", "content": text})
+            agent.run_turn(messages)
     return check(case, tools_called(messages), final_answer(messages))
 
 
