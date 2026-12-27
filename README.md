@@ -113,12 +113,12 @@ Sign in with `ant auth login`, or set `ANTHROPIC_API_KEY`. Then put your resume,
 python agent.py
 ```
 
-It uses the test database unless you point it at another one:
+That uses the test database. For a real tracker, create a second one, then start the agent with `start.sh`:
 
 ```bash
 createdb job_search
 psql job_search -f sql/schema.sql -f sql/reader_role.sql
-DATABASE_URL="dbname=job_search" READER_DATABASE_URL="dbname=job_search user=agent_reader" python agent.py
+./start.sh
 ```
 
 `sql/schema.sql` drops the existing tables first, so only run it on a new database.
@@ -136,6 +136,7 @@ DATABASE_URL="dbname=job_search" READER_DATABASE_URL="dbname=job_search user=age
 
 ```
 agent.py      the chat and the agent loop
+start.sh      starts the agent with the real tracker
 tools/        database, postings, web downloads, the job finder, the fit, writing and prep sub-agents, saved stories, and the tool list
 evals/        the cases, the runner and the judge
 tests/        tests for the guardrails, with no model calls
