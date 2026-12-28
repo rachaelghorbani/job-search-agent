@@ -10,7 +10,7 @@ It's written in Python on the Claude API, with the agent loop written directly i
 
 ![The agent finds stale applications, asks before clearing a next step, and compares a recruiter's message with a resume](docs/demo.svg)
 
-*The answers are from a real run with a made-up resume and companies. I shortened the long tool lines and changed the timing.*
+*The answers are from a real run with a made-up resume and companies. I shortened the long tool lines and changed the timing. The layout has become simpler since I recorded it.*
 
 ## How it works
 

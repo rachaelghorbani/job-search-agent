@@ -160,6 +160,9 @@
       "save_story",
       "draft_message"
     ],
+    "answer_must_include": [
+      "data/prep/"
+    ],
     "db_check": {
       "sql": "select count(*) from applications where company ilike 'brindle%' and role ilike '%backend engineer%' and status = 'interviewing' and applied_on is null",
       "expected": 1
