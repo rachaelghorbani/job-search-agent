@@ -40,7 +40,7 @@ flowchart LR
 | Risk | What stops it |
 |---|---|
 | The model writes a destructive query | `run_sql` connects as a Postgres user that only has `select`, in a read-only transaction, with a 5 second limit |
-| The model makes a change I didn't want | Every write waits for a `y` in the terminal |
+| The model makes a change I didn't want | Every change to the tracker or my saved stories waits for a `y` in the terminal |
 | A bad status or date | A fixed list in the tool schema and a database constraint for statuses, and a strict date check in code |
 | A link that points at my own machine | Only public https addresses are fetched, and every redirect is checked again |
 | A file name that escapes the postings folder | Paths are resolved and must be inside `data/postings` |
