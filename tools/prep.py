@@ -37,6 +37,9 @@ What this call will probably cover, a short answer for each likely question, and
 ## One thing to add
 The one question about their past work whose answer would make this document stronger, like a missing result or how they did something. Tell them to answer it in the chat so it can be saved for next time.
 
+In "About me" and the examples, put work that reached customers or changed a business result first. Among those, start with the one closest to the posting. If the posting asks for AI work, AI that customers used belongs in "About me" too. An internal tool comes after them, unless the job is about internal tools. If the posting asks for AI agents, still give an agent they built its full weight in "About me": what it does on its own, then its result. Don't call it internal or make it sound like a side project.
+Say who used something, or what changed, only if it's written there.
+
 Every claim about them must be on the resume or in the stories. Don't invent feelings or opinions for them either, like what they enjoyed. Keep each fact with the job or project it belongs to, and don't add a detail that isn't there. Years at a company are not years of doing one kind of work there.
 When you match their work to the posting, name only the part they've really done. If the posting asks for evals and monitoring and they've done evals, say evals. One example is one example, so don't write "like" or "such as" before it. Don't call their work close or related to an area it wasn't in.
 Something missing from the resume isn't proof they never did it. Never write a script where they say they haven't done something. Say the resume doesn't show it, ask them to check whether they have, and write the honest answer around what they have done.
