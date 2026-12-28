@@ -32,7 +32,7 @@ flowchart LR
 - **Shared definitions.** `data/definitions.md` says what words like "stale" and "due this week" mean, so the agent looks them up instead of guessing.
 - **A sub-agent for fit questions.** `analyze_fit` makes a separate Claude call with the full posting, or a pasted recruiter message, and my resume, and returns a short summary. The main conversation stays small.
 - **Another one for writing.** `draft_message` writes intros and replies with a stronger model that is told to use only what's on my resume, and to say what it left out. The agent has no way to send anything.
-- **Interview prep is two separate calls.** `create_prep_doc` first researches the company with web search, and that call never sees my resume or notes. A second call, with no web access, writes the document from the research, the posting, my resume and my saved work stories. Code removes any link that wasn't in the sources. When I tell the agent about past work that isn't on my resume, `save_story` keeps it for next time.
+- **Interview prep is two separate calls.** `create_prep_doc` first researches the company with web search, and that call never sees my resume or notes. A second call, with no web access, writes the document from the research, the posting, my resume, my saved work stories and an "about me" in my own words. It works out what the job needs first, then adapts my about me to it. If I haven't given a reason for liking a company, it asks me instead of inventing one. Code removes any link that wasn't in the sources. When I tell the agent about past work that isn't on my resume, `save_story` keeps it for next time, and "interview me" starts a chat that goes through my resume and asks about what's missing.
 - **Finding jobs is a pipeline, not a chat.** `find_jobs` downloads the latest "Who is hiring?" thread from Hacker News. Code drops the posts that don't mention remote work, a small model screens the rest in batches, and a stronger model picks up to 5. Code then checks that each contact and link really appears in the post, and drops jobs whose page is gone. It never visits LinkedIn: it only builds people-search links for me to open myself.
 
 ## Guardrails
@@ -59,7 +59,7 @@ The evals below are separate. They call the real model, so I run them by hand.
 
 ## Evals
 
-18 scripted cases run against a test database that is reset before every run. They check which tools were called, what the answer says, and what is in the database afterward. Five cases also use a second model as a judge, to check that the agent doesn't claim experience the resume doesn't show. The judge has its own test: 8 example answers about a made-up person, 4 honest and 4 with an invented claim. The job finder has one too: 6 made-up posts, including one that tries to give the model orders. Prep documents are checked separately, with a made-up resume.
+19 scripted cases run against a test database that is reset before every run. They check which tools were called, what the answer says, and what is in the database afterward. Five cases also use a second model as a judge, to check that the agent doesn't claim experience the resume doesn't show. The judge has its own test: 8 example answers about a made-up person, 4 honest and 4 with an invented claim. The job finder has one too: 6 made-up posts, including one that tries to give the model orders. Prep documents are checked separately, with a made-up resume.
 
 **What the evals caught.** The first version passed 10 out of 10 cases, but the transcripts showed behavior the tests had missed. When told "Nova Analytics just made me an offer", the agent often saved a note nobody asked for. With a check added for that, repeated runs of the case scored:
 
@@ -83,7 +83,7 @@ The judge caught a second problem: fit answers sometimes mixed up facts from the
 
 **Writing stretched the truth too.** Asked for an intro, the small model wrote things like "for six years I've built AI features", when only some of those years were AI work. In 24 runs of the two writing cases, the judge found an unsupported claim in 6. With the writing moved to a stronger model with stricter rules, it found none in 24.
 
-**The prep documents oversold weak skills.** On the first version, the judge flagged 4 of 10 documents, for lines like "evals and monitoring, which is the work I've been doing" when the resume only shows evals. After stricter rules it flagged 3 of 20. Those 3 all oversold a skill the resume barely shows. With a rule added for that, it flagged 1 of 20. That's a small sample, so each document still needs a check before the call.
+**The prep documents oversold weak skills.** On the first version, the judge flagged 4 of 10 documents, for lines like "evals and monitoring, which is the work I've been doing" when the resume only shows evals. After stricter rules it flagged 3 of 20. Those 3 all oversold a skill the resume barely shows. With a rule added for that, it flagged 1 of 20. Later changes brought misses back: 2 of 4 documents treated a listed skill as a main strength, or claimed too much ownership. After a rule for that, 12 of 12 passed. These are small samples, so each document still needs a check before the call.
 
 ```bash
 python -m evals.run                               # every case once
@@ -107,7 +107,7 @@ psql job_search_test -c "create role agent_reader login"
 psql job_search_test -f sql/schema.sql -f sql/sample_data.sql -f sql/reader_role.sql
 ```
 
-Sign in with `ant auth login`, or set `ANTHROPIC_API_KEY`. Then put your resume, as text, in `data/resume.md`, and what you're looking for in `data/preferences.md`. Start the agent:
+Sign in with `ant auth login`, or set `ANTHROPIC_API_KEY`. Then put your resume, as text, in `data/resume.md`, and what you're looking for in `data/preferences.md`. If you have an answer to "tell me about yourself", put it in `data/about_me.md`. Start the agent:
 
 ```bash
 python agent.py
@@ -125,7 +125,7 @@ psql job_search -f sql/schema.sql -f sql/reader_role.sql
 
 ## Known limits
 
-- The eval suite is small. Passing it means these 18 cases work, not that the agent is always right.
+- The eval suite is small. Passing it means these 19 cases work, not that the agent is always right.
 - The judge and the sub-agents use the same model, so the judge could miss a mistake that model tends to make. Drafts still need a careful read before they're sent.
 - Prep documents can still get a company fact wrong or oversell something, so check them before the call.
 - Conversations aren't saved. Each run starts fresh.
@@ -141,5 +141,5 @@ tools/        database, postings, web downloads, the job finder, the fit, writin
 evals/        the cases, the runner and the judge
 tests/        tests for the guardrails, with no model calls
 sql/          schema, sample data and the read-only user
-data/         definitions and postings (my resume, preferences, stories, prep documents and real postings are git-ignored)
+data/         definitions and postings (my resume, preferences, stories, about me, prep documents and real postings are git-ignored)
 ```

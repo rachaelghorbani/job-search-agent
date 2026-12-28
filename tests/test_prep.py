@@ -20,7 +20,7 @@ class PrepTest(unittest.TestCase):
     def test_only_the_call_without_web_search_gets_private_text(self):
         claude = Mock()
         claude.messages.create.side_effect = [reply("Sells maps.", "https://acme.example/about"), reply("Hello")]
-        with patch("tools.prep.client", claude), patch("tools.prep.read_resume", return_value="SECRET RESUME"), patch("tools.prep.read_stories", return_value="SECRET STORY"):
+        with patch("tools.prep.client", claude), patch("tools.prep.read_resume", return_value="SECRET RESUME"), patch("tools.prep.read_stories", return_value="SECRET STORY"), patch("tools.prep.read_about_me", return_value="SECRET ABOUT"):
             prep.create_prep_doc("Acme", what_i_know="SECRET NOTE")
         research, writing = [call.kwargs for call in claude.messages.create.call_args_list]
         self.assertIn("tools", research)

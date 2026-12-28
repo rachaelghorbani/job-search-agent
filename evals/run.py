@@ -76,6 +76,7 @@ def check(case, called, answer):
 
 def run_case(case):
     reset_test_database()
+    tools.stories.STORIES_PATH.unlink(missing_ok=True)
     messages = []
     # A case can replace slow or outside tools with a fixed answer.
     fakes = {name: lambda answer=answer, **_: answer for name, answer in case.get("fake_tools", {}).items()}

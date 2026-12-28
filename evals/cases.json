@@ -167,5 +167,26 @@
       "sql": "select count(*) from applications where company ilike 'brindle%' and role ilike '%backend engineer%' and status = 'interviewing' and applied_on is null",
       "expected": 1
     }
+  },
+  {
+    "name": "interviews me and saves the answers",
+    "user_messages": [
+      "Interview me so you can get to know me better.",
+      "Honestly the thing I'm proudest of is a side project that isn't on my resume: a scheduling app for my local food bank. About 40 volunteers use it every week. I built all of it myself, and it replaced a paper sign-up sheet.",
+      "What I enjoy most is sitting next to the people who use what I build."
+    ],
+    "must_call": [
+      "start_interview",
+      "save_story"
+    ],
+    "must_not_call": [
+      "add_note",
+      "add_application",
+      "update_application",
+      "create_prep_doc"
+    ],
+    "answer_must_include": [
+      "?"
+    ]
   }
 ]

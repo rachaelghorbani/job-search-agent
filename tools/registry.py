@@ -10,7 +10,7 @@ from tools.fit_analyzer import analyze_fit
 from tools.job_finder import find_jobs
 from tools.postings import list_postings, read_posting, read_resume, save_posting
 from tools.prep import create_prep_doc
-from tools.stories import save_story
+from tools.stories import save_story, start_interview
 from tools.writer import draft_message
 
 TOOLS = [
@@ -135,8 +135,13 @@ TOOLS = [
         },
     },
     {
+        "name": "start_interview",
+        "description": "Get the guide for interviewing me about my past work, with what's already known about me. Use this when I ask you to interview me or get to know me, then follow the guide.",
+        "input_schema": {"type": "object", "properties": {}},
+    },
+    {
         "name": "save_story",
-        "description": "Save a detail or story about my past work that isn't on my resume, so prep documents can use it. Use this when I tell you about something I did at work, like how a project went or what the result was. Keep my own words and numbers. Don't add, improve or guess anything.",
+        "description": "Save a detail or story about me that isn't on my resume, so prep documents can use it. Use this when I tell you about something I did at work, like how a project went or what the result was, or what I enjoy or want in a job. Keep my own words and numbers. Don't add, improve or guess anything.",
         "input_schema": {
             "type": "object",
             "properties": {
@@ -179,6 +184,7 @@ TOOL_FUNCTIONS = {
     "draft_message": draft_message,
     "create_prep_doc": create_prep_doc,
     "save_story": save_story,
+    "start_interview": start_interview,
     "save_posting": save_posting,
     "find_jobs": find_jobs,
 }
