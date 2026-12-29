@@ -46,13 +46,14 @@ TOOLS = [
                 "status": {"type": "string", "enum": ["saved", "applied", "recruiter screen", "interviewing", "rejected", "offer"]},
                 "next_step": {"type": "string", "description": "What I need to do next, like 'Follow up with recruiter'."},
                 "next_step_due": {"type": "string", "description": "When the next step is due, as YYYY-MM-DD."},
+                "company_summary": {"type": "string", "description": "One plain sentence on what the company does, taken only from the posting or what I told you. Leave it out if neither says. Never guess or use what you remember about the company."},
             },
             "required": ["company", "role", "status"],
         },
     },
     {
         "name": "update_application",
-        "description": "Change the status, next step, or next step due date of an existing application. Only the fields you pass are changed, except that applied_on is filled in with today if it's empty when the status becomes applied. Find the application's id with run_sql first.",
+        "description": "Change the status, next step, next step due date, or company summary of an existing application. Only the fields you pass are changed, except that applied_on is filled in with today if it's empty when the status becomes applied. Find the application's id with run_sql first.",
         "input_schema": {
             "type": "object",
             "properties": {
@@ -61,6 +62,7 @@ TOOLS = [
                 "next_step": {"type": "string"},
                 "next_step_due": {"type": "string", "description": "As YYYY-MM-DD."},
                 "clear_next_step": {"type": "boolean", "description": "Set to true to remove the next step and its due date, when it's no longer needed."},
+                "company_summary": {"type": "string", "description": "One plain sentence on what the company does, taken only from the posting or what I told you. Leave it out if neither says. Never guess or use what you remember about the company."},
             },
             "required": ["id"],
         },

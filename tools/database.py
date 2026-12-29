@@ -76,20 +76,20 @@ def bad_date(value):
     return False
 
 
-def add_application(company, role, status, next_step=None, next_step_due=None):
+def add_application(company, role, status, next_step=None, next_step_due=None, company_summary=None):
     if bad_date(next_step_due):
         return json.dumps({"error": "next_step_due must be a real date written as YYYY-MM-DD, like 2026-12-26."})
     return write_one(
         """
-        insert into applications (company, role, status, applied_on, next_step, next_step_due)
-        values (%s, %s, %s, case when %s = 'applied' then current_date end, %s, %s)
+        insert into applications (company, role, status, applied_on, next_step, next_step_due, company_summary)
+        values (%s, %s, %s, case when %s = 'applied' then current_date end, %s, %s, %s)
         returning *
         """,
-        (company, role, status, status, next_step, next_step_due),
+        (company, role, status, status, next_step, next_step_due, company_summary),
     )
 
 
-def update_application(id, status=None, next_step=None, next_step_due=None, clear_next_step=False):
+def update_application(id, status=None, next_step=None, next_step_due=None, clear_next_step=False, company_summary=None):
     if bad_date(next_step_due):
         return json.dumps({"error": "next_step_due must be a real date written as YYYY-MM-DD, like 2026-12-26."})
     return write_one(
@@ -98,11 +98,12 @@ def update_application(id, status=None, next_step=None, next_step_due=None, clea
         set status = coalesce(%s, status),
             applied_on = case when %s = 'applied' then coalesce(applied_on, current_date) else applied_on end,
             next_step = case when %s then null else coalesce(%s, next_step) end,
-            next_step_due = case when %s then null else coalesce(%s, next_step_due) end
+            next_step_due = case when %s then null else coalesce(%s, next_step_due) end,
+            company_summary = coalesce(%s, company_summary)
         where id = %s
         returning *
         """,
-        (status, status, clear_next_step, next_step, clear_next_step, next_step_due, id),
+        (status, status, clear_next_step, next_step, clear_next_step, next_step_due, company_summary, id),
     )
 
 

@@ -54,6 +54,15 @@ class DatabaseTest(unittest.TestCase):
         self.assertIsNone(json.loads(add_application("Acme", "Engineer", "interviewing"))["applied_on"])
         self.assertIsNotNone(json.loads(add_application("Acme", "Engineer", "applied"))["applied_on"])
 
+    def test_company_summary_is_saved_and_kept(self):
+        row = json.loads(add_application("Acme", "Engineer", "saved", company_summary="Makes robot arms."))
+        self.assertEqual(row["company_summary"], "Makes robot arms.")
+        row = json.loads(update_application(row["id"], status="applied"))
+        self.assertEqual(row["company_summary"], "Makes robot arms.")
+        self.assertIsNone(json.loads(add_application("Acme", "Engineer", "saved"))["company_summary"])
+        row = json.loads(update_application(1, company_summary="Makes lamps."))
+        self.assertEqual((row["company_summary"], row["status"]), ("Makes lamps.", "recruiter screen"))
+
     def test_clearing_a_next_step_changes_nothing_else(self):
         row = json.loads(update_application(4, clear_next_step=True))
         self.assertIsNone(row["next_step"])

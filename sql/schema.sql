@@ -13,7 +13,8 @@ CREATE TABLE applications (
     salary_max integer,
     remote boolean,
     source text,
-    last_contact_on date
+    last_contact_on date,
+    company_summary text
 );
 
 CREATE TABLE notes (
