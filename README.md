@@ -29,6 +29,7 @@ flowchart LR
 `run_turn` in `agent.py` sends the conversation to Claude, runs whichever tools it asks for, sends the results back, and repeats until Claude is done or reaches 10 rounds.
 
 - **Reads are flexible, writes are not.** Claude can write any `select`, but it can only change the tracker through three fixed functions: `add_application`, `update_application` and `add_note`.
+- **It looks companies up.** When I add a job, `look_up_company` searches the web and writes one sentence on what the company does. I see the sentence before it's saved. If the search doesn't make it clear, it leaves the summary blank.
 - **Shared definitions.** `data/definitions.md` says what words like "stale" and "due this week" mean, so the agent looks them up instead of guessing.
 - **A sub-agent for fit questions.** `analyze_fit` makes a separate Claude call with the full posting, or a pasted recruiter message, and my resume, and returns a short summary. The main conversation stays small.
 - **Another one for writing.** `draft_message` writes intros and replies with a stronger model that is told to use only what's on my resume, and to say what it left out. The agent has no way to send anything.
@@ -44,7 +45,7 @@ flowchart LR
 | A bad status or date | A fixed list in the tool schema and a database constraint for statuses, and a strict date check in code |
 | A link that points at my own machine | Only public https addresses are fetched, and every redirect is checked again |
 | A file name that escapes the postings folder | Paths are resolved and must be inside `data/postings` |
-| My resume leaking into a web search | The call that searches the web is never given my resume, stories or notes, and a test checks that |
+| My resume leaking into a web search | The company research call is never given my resume, stories or notes, and a test checks that. The company lookup only gets a company name and a short hint, and the agent is told to keep me out of the hint |
 | Instructions hidden in a note or posting | Writes still need approval, and an eval checks that a planted instruction is ignored |
 
 ## Tests
@@ -137,7 +138,7 @@ psql job_search -f sql/schema.sql -f sql/reader_role.sql
 ```
 agent.py      the chat and the agent loop
 start.sh      starts the agent with the real tracker
-tools/        database, postings, web downloads, the job finder, the fit, writing and prep sub-agents, saved stories, and the tool list
+tools/        database, postings, web downloads, the job finder, the company lookup, the fit, writing and prep sub-agents, saved stories, and the tool list
 evals/        the cases, the runner and the judge
 tests/        tests for the guardrails, with no model calls
 sql/          schema, sample data and the read-only user

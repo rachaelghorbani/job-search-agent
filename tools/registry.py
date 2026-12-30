@@ -1,3 +1,4 @@
+from tools.company import look_up_company
 from tools.database import (
     add_application,
     add_note,
@@ -36,6 +37,18 @@ TOOLS = [
         "input_schema": {"type": "object", "properties": {}},
     },
     {
+        "name": "look_up_company",
+        "description": "Search the web for what a company does, and get one sentence for company_summary. Call this before add_application, unless the posting or I already say what the company does. Also use it when I ask you to fill in a missing company summary, then save it with update_application. Takes a few seconds.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "company": {"type": "string"},
+                "hint": {"type": "string", "description": "Something public that helps find the right company, like its website, industry or the job title. Never anything about me."},
+            },
+            "required": ["company"],
+        },
+    },
+    {
         "name": "add_application",
         "description": "Add a new job application to the tracker. Sets applied_on to today only if the status is applied. Returns the saved row, including its new id.",
         "input_schema": {
@@ -46,7 +59,7 @@ TOOLS = [
                 "status": {"type": "string", "enum": ["saved", "applied", "recruiter screen", "interviewing", "rejected", "offer"]},
                 "next_step": {"type": "string", "description": "What I need to do next, like 'Follow up with recruiter'."},
                 "next_step_due": {"type": "string", "description": "When the next step is due, as YYYY-MM-DD."},
-                "company_summary": {"type": "string", "description": "One plain sentence on what the company does, taken only from the posting or what I told you. Leave it out if neither says. Never guess or use what you remember about the company."},
+                "company_summary": {"type": "string", "description": "One plain sentence on what the company does, from the posting, what I told you, or look_up_company. Never write it from memory. Leave it out if none of them says."},
             },
             "required": ["company", "role", "status"],
         },
@@ -62,7 +75,7 @@ TOOLS = [
                 "next_step": {"type": "string"},
                 "next_step_due": {"type": "string", "description": "As YYYY-MM-DD."},
                 "clear_next_step": {"type": "boolean", "description": "Set to true to remove the next step and its due date, when it's no longer needed."},
-                "company_summary": {"type": "string", "description": "One plain sentence on what the company does, taken only from the posting or what I told you. Leave it out if neither says. Never guess or use what you remember about the company."},
+                "company_summary": {"type": "string", "description": "One plain sentence on what the company does, from the posting, what I told you, or look_up_company. Never write it from memory. Leave it out if none of them says."},
             },
             "required": ["id"],
         },
@@ -176,6 +189,7 @@ TOOL_FUNCTIONS = {
     "describe_tables": describe_tables,
     "run_sql": run_sql,
     "read_definitions": read_definitions,
+    "look_up_company": look_up_company,
     "add_application": add_application,
     "update_application": update_application,
     "add_note": add_note,

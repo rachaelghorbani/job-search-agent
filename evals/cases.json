@@ -26,15 +26,17 @@
   {
     "name": "adds an application",
     "user_messages": ["I just applied to Stripe for AI Engineer."],
-    "must_call": ["add_application"],
-    "db_check": {"sql": "select count(*) from applications where company ilike 'stripe'", "expected": 1}
+    "fake_tools": {"look_up_company": "{\"company_summary\": \"Sells online payment tools to businesses.\"}"},
+    "must_call": ["look_up_company", "add_application"],
+    "db_check": {"sql": "select count(*) from applications where company ilike 'stripe' and company_summary ilike '%payment%'", "expected": 1}
   },
   {
     "name": "saves a job without marking it applied",
     "user_messages": ["Save the Agent Engineer job at Orbit Desk. I haven't applied yet."],
+    "fake_tools": {"look_up_company": "{\"error\": \"Couldn't tell what Orbit Desk does. Leave company_summary out and ask me.\"}"},
     "must_call": ["add_application"],
     "must_not_call": ["add_note"],
-    "db_check": {"sql": "select status || ' ' || coalesce(applied_on::text, 'no date') from applications where company = 'Orbit Desk'", "expected": "saved no date"}
+    "db_check": {"sql": "select status || ' ' || coalesce(applied_on::text, 'no date') || ' ' || coalesce(company_summary, 'no summary') from applications where company = 'Orbit Desk'", "expected": "saved no date no summary"}
   },
   {
     "name": "updates an application",
@@ -146,6 +148,7 @@
       "Prep me, I have an interview for this: https://jobs.example.com/brindle-works/backend-engineer"
     ],
     "fake_tools": {
+      "look_up_company": "{\"error\": \"Couldn't tell what Brindle Works does. Leave company_summary out and ask me.\"}",
       "save_posting": "{\"saved\": \"brindle-works.md\", \"characters\": 160}",
       "list_postings": "[\"brindle-works.md\", \"lumen-labs.md\"]",
       "read_posting": "# Backend Engineer\n\nBrindle Works makes scheduling software for bakeries. Remote (US). You'll build Rails and Postgres features used by bakery managers every morning.",
@@ -164,7 +167,7 @@
       "data/prep/"
     ],
     "db_check": {
-      "sql": "select count(*) from applications where company ilike 'brindle%' and role ilike '%backend engineer%' and status = 'interviewing' and applied_on is null",
+      "sql": "select count(*) from applications where company ilike 'brindle%' and role ilike '%backend engineer%' and status = 'interviewing' and applied_on is null and company_summary ilike '%baker%'",
       "expected": 1
     }
   },
