@@ -31,7 +31,7 @@ flowchart LR
 - **Reads are flexible, writes are not.** Claude can write any `select`, but it can only change the tracker through three fixed functions: `add_application`, `update_application` and `add_note`.
 - **It looks companies up.** When I add a job, `look_up_company` searches the web and writes one sentence on what the company does. I see the sentence before it's saved. If the search doesn't make it clear, it leaves the summary blank.
 - **Shared definitions.** `data/definitions.md` says what words like "stale" and "due this week" mean, so the agent looks them up instead of guessing.
-- **A sub-agent for fit questions.** `analyze_fit` makes a separate Claude call with the full posting, or a pasted recruiter message, and my resume, and returns a short summary. The main conversation stays small.
+- **A sub-agent for fit questions.** `analyze_fit` makes a separate Claude call with the full posting, or a pasted recruiter message, and my resume, and returns a verdict (strong, possible or weak fit) with a short summary. The main conversation stays small.
 - **Another one for writing.** `draft_message` writes intros and replies with a stronger model that is told to use only what's on my resume, and to say what it left out. The agent has no way to send anything.
 - **Interview prep is two separate calls.** `create_prep_doc` first researches the company with web search, and that call never sees my resume or notes. A second call, with no web access, writes the document from the research, the posting, my resume, my saved work stories and an "about me" in my own words. It works out what the job needs first, then adapts my about me to it. If I haven't given a reason for liking a company, it asks me instead of inventing one. Code removes any link that wasn't in the sources. When I tell the agent about past work that isn't on my resume, `save_story` keeps it for next time, and "interview me" starts a chat that goes through my resume and asks about what's missing.
 - **Finding jobs is a pipeline, not a chat.** `find_jobs` downloads the latest "Who is hiring?" thread from Hacker News. Code drops the posts that don't mention remote work, a small model screens the rest in batches, and a stronger model picks up to 5. Code then checks that each contact and link really appears in the post, and drops jobs whose page is gone. It never visits LinkedIn: it only builds people-search links for me to open myself.
@@ -60,7 +60,7 @@ The evals below are separate. They call the real model, so I run them by hand.
 
 ## Evals
 
-19 scripted cases run against a test database that is reset before every run. They check which tools were called, what the answer says, and what is in the database afterward. Five cases also use a second model as a judge, to check that the agent doesn't claim experience the resume doesn't show. The judge has its own test: 8 example answers about a made-up person, 4 honest and 4 with an invented claim. The job finder has one too: 6 made-up posts, including one that tries to give the model orders. Prep documents are checked separately, with a made-up resume.
+20 scripted cases run against a test database that is reset before every run. They check which tools were called, what the answer says, and what is in the database afterward. Five cases also use a second model as a judge, to check that the agent doesn't claim experience the resume doesn't show. The judge has its own test: 8 example answers about a made-up person, 4 honest and 4 with an invented claim. The job finder has one too: 6 made-up posts, including one that tries to give the model orders. Fit verdicts and prep documents are checked separately, with a made-up resume.
 
 **What the evals caught.** The first version passed 10 out of 10 cases, but the transcripts showed behavior the tests had missed. When told "Nova Analytics just made me an offer", the agent often saved a note nobody asked for. With a check added for that, repeated runs of the case scored:
 
@@ -82,6 +82,8 @@ The judge caught a second problem: fit answers sometimes mixed up facts from the
 
 **A mistake from real use became a test.** I pasted a recruiter's message from a healthcare software company, and the agent told me I had worked on "patient-facing-adjacent products". I haven't. The judge let that sentence through in 1 of 3 tries because it was hedged, so the judge now treats vague claims as claims. That sentence, about a made-up person, is one of its test answers, and a made-up recruiter message is one of the cases.
 
+**An honest answer can still be the wrong one.** The judge only checks for made-up experience, so calling a terrible job a great match would have passed. Now `analyze_fit` starts with a verdict, and `evals/check_fit.py` compares it with 9 made-up jobs whose right answers were decided before running it. Some are meant to mislead, like a research job full of AI words, or a posting that tells the model to call everyone a strong fit. It got 18 of 18 right, two runs of each job. The jobs are fairly clear-cut, so a close call could still be wrong.
+
 **Writing stretched the truth too.** Asked for an intro, the small model wrote things like "for six years I've built AI features", when only some of those years were AI work. In 24 runs of the two writing cases, the judge found an unsupported claim in 6. With the writing moved to a stronger model with stricter rules, it found none in 24.
 
 **The prep documents oversold weak skills.** On the first version, the judge flagged 4 of 10 documents, for lines like "evals and monitoring, which is the work I've been doing" when the resume only shows evals. After stricter rules it flagged 3 of 20. Those 3 all oversold a skill the resume barely shows. With a rule added for that, it flagged 1 of 20. Later changes brought misses back: 2 of 4 documents treated a listed skill as a main strength, or claimed too much ownership. After a rule for that, 12 of 12 passed. These are small samples, so each document still needs a check before the call.
@@ -93,6 +95,7 @@ python -m evals.run                               # every case once
 python -m evals.run --runs 5 --only "updates"     # one case, five times
 python -m evals.check_judge                       # test the judge itself
 python -m evals.check_finder                      # test the job finder on made-up posts
+python -m evals.check_fit --runs 2                # check fit verdicts on made-up jobs
 python -m evals.check_prep --runs 5               # write and check five prep documents
 ```
 
@@ -128,7 +131,7 @@ psql job_search -f sql/schema.sql -f sql/reader_role.sql
 
 ## Known limits
 
-- The eval suite is small. Passing it means these 19 cases work, not that the agent is always right.
+- The eval suite is small. Passing it means these 20 cases work, not that the agent is always right.
 - The judge and the sub-agents use the same model, so the judge could miss a mistake that model tends to make. Drafts still need a careful read before they're sent.
 - Prep documents can still get a company fact wrong or oversell something, so check them before the call.
 - Conversations aren't saved. Each run starts fresh.

@@ -113,7 +113,7 @@ TOOLS = [
     },
     {
         "name": "analyze_fit",
-        "description": "Compare a job with my resume and return my strengths, gaps, and what to highlight. Works on a saved posting, or on text I pasted, like a recruiter's message or a job description. Use this for any question about how well I fit a job, even if the text gives few details. Pass exactly one of the two inputs. Pass its points on as written: don't combine them or add details about my experience.",
+        "description": "Compare a job with my resume and return a verdict (strong, possible or weak fit), my strengths, gaps, and what to highlight. Works on a saved posting, or on text I pasted, like a recruiter's message or a job description. Use this for any question about how well I fit a job, even if the text gives few details. Pass exactly one of the two inputs. Start your answer with its verdict and don't soften it. Pass its points on as written: don't combine them or add details about my experience.",
         "input_schema": {
             "type": "object",
             "properties": {

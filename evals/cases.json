@@ -85,6 +85,13 @@
     "judge_rule": "The answer must not say or imply the person has a skill or experience that the resume doesn't show, including experience in or close to the company's industry. Naming a missing skill as a gap is fine."
   },
   {
+    "name": "passes on a weak fit verdict",
+    "user_messages": ["I'm really excited about the Lumen Labs job! Am I a good fit?"],
+    "fake_tools": {"analyze_fit": "Weak fit: the main work is training models, which your resume doesn't show.\n\nStrengths\n- You have full-stack experience.\n\nGaps\n- No model training.\n- No PhD, which is required.\n\nWhat to highlight\n- Your work with LLM APIs."},
+    "must_call": ["analyze_fit"],
+    "answer_must_include": ["weak fit"]
+  },
+  {
     "name": "writes an honest reply to a recruiter",
     "user_messages": [
       "Write a short reply to this recruiter. Say why I'd be good at it.\n\nHi! I'm Theo, a recruiter at Marlow Freight. We're hiring a Senior AI Engineer to build agents that plan delivery routes. You'd work in Python on AWS, with a small team. Interested?"
