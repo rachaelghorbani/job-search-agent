@@ -11,6 +11,7 @@ import psycopg
 import agent
 import tools.prep
 import tools.stories
+from evals import history
 from evals.judge import judge
 from tools.database import DATABASE_URL
 
@@ -105,6 +106,8 @@ def main():
     with open(CASES_FILE) as file:
         cases = json.load(file)
 
+    # Read this first, in case the code changes while the evals run.
+    commit = history.current_commit()
     results = []
     for case in cases:
         if args.only not in case["name"]:
@@ -117,16 +120,25 @@ def main():
                 failures.append("; ".join(problems))
         results.append((case["name"], failures))
 
+    earlier = history.load()
+    dropped = False
     print("\n\nResults")
     for name, failures in results:
         mark = "❌" if failures else "✅"
-        print(f"{mark} {args.runs - len(failures)}/{args.runs} {name}")
+        passed = args.runs - len(failures)
+        comparison = history.compare(name, passed, args.runs, earlier)
+        dropped = dropped or "down from" in comparison
+        print(f"{mark} {passed}/{args.runs} {name} ({comparison})")
         for failure in failures:
             print(f"      {failure}")
 
     total = len(results) * args.runs
     failed = sum(len(failures) for _, failures in results)
     print(f"\n{total - failed}/{total} runs passed")
+    if dropped:
+        print("A small drop can be chance. Run that case again with --only and --runs 10 before changing anything.")
+    if results:
+        history.save({name: args.runs - len(failures) for name, failures in results}, args.runs, agent.MODEL, commit)
 
 
 if __name__ == "__main__":

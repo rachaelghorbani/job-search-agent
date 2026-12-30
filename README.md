@@ -86,6 +86,8 @@ The judge caught a second problem: fit answers sometimes mixed up facts from the
 
 **The prep documents oversold weak skills.** On the first version, the judge flagged 4 of 10 documents, for lines like "evals and monitoring, which is the work I've been doing" when the resume only shows evals. After stricter rules it flagged 3 of 20. Those 3 all oversold a skill the resume barely shows. With a rule added for that, it flagged 1 of 20. Later changes brought misses back: 2 of 4 documents treated a listed skill as a main strength, or claimed too much ownership. After a rule for that, 12 of 12 passed. These are small samples, so each document still needs a check before the call.
 
+Each run saves its scores to `evals/history.jsonl` with the date and commit, and shows whether each case went up or down since the last time it ran.
+
 ```bash
 python -m evals.run                               # every case once
 python -m evals.run --runs 5 --only "updates"     # one case, five times
@@ -139,7 +141,7 @@ psql job_search -f sql/schema.sql -f sql/reader_role.sql
 agent.py      the chat and the agent loop
 start.sh      starts the agent with the real tracker
 tools/        database, postings, web downloads, the job finder, the company lookup, the fit, writing and prep sub-agents, saved stories, and the tool list
-evals/        the cases, the runner and the judge
+evals/        the cases, the runner, the judge and the saved scores
 tests/        tests for the guardrails, with no model calls
 sql/          schema, sample data and the read-only user
 data/         definitions and postings (my resume, preferences, stories, about me, prep documents and real postings are git-ignored)
