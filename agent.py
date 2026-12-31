@@ -9,11 +9,14 @@ from prompt_toolkit import PromptSession
 from prompt_toolkit.formatted_text import ANSI
 
 from log import log
+from tools.database import application_name
 from tools.registry import TOOL_FUNCTIONS, TOOLS, WRITE_TOOLS
 
 MODEL = "claude-haiku-5-5"
 MAX_TOOL_ROUNDS = 10
 MAX_LINE_WIDTH = 80
+# These tools say which application they mean with an id.
+ID_FIELDS = {"update_application": "id", "add_note": "application_id"}
 SLOW_TOOLS = {"create_prep_doc", "find_jobs"}
 GRAY, YELLOW, GREEN, BLUE = "90", "33", "1;32", "1;34"
 
@@ -49,6 +52,9 @@ def wrap(text):
 def approved(block):
     print(color(f"\n✋ Claude wants to run {block.name}:", YELLOW))
     for key, value in block.input.items():
+        # An id means nothing to me, so look up the name. It comes from the database, not from Claude.
+        if key == ID_FIELDS.get(block.name):
+            key, value = "for", application_name(value) or f"no application has id {value}"
         print(wrap(f"   {key}: {value}"))
     return input(color("Save this? (y/n) ", YELLOW)).strip().lower() == "y"
 

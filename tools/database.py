@@ -66,6 +66,13 @@ def write_one(query, params):
     return json.dumps(row, default=str)
 
 
+# The company and role for an id, or None if there's no such application.
+def application_name(id):
+    with connect() as conn:
+        row = conn.execute("select company, role from applications where id = %s", (id,)).fetchone()
+    return f"{row[0]}, {row[1]}" if row else None
+
+
 def bad_date(value):
     if value is None:
         return False

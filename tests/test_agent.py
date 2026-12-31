@@ -23,7 +23,7 @@ class AgentTest(unittest.TestCase):
 
     def run_tool_and_answer(self, name, answer):
         function = Mock(return_value="done")
-        with patch.dict(TOOL_FUNCTIONS, {name: function}), patch("builtins.input", return_value=answer) as asked:
+        with patch.dict(TOOL_FUNCTIONS, {name: function}), patch("agent.application_name"), patch("builtins.input", return_value=answer) as asked:
             result = agent.run_tool(tool_call(name, id=1))
         return function, asked, result
 
@@ -43,6 +43,16 @@ class AgentTest(unittest.TestCase):
             with self.subTest(name=name, answer="y"):
                 function, _, _ = self.run_tool_and_answer(name, "y")
                 function.assert_called_once()
+
+    def test_approval_names_the_application(self):
+        for name, field in (("update_application", "id"), ("add_note", "application_id")):
+            for found, shown in (("Acme, Engineer", "for: Acme, Engineer"), (None, "for: no application has id 7")):
+                screen = io.StringIO()
+                with self.subTest(name=name, found=found), patch("agent.application_name", return_value=found) as lookup, \
+                        patch("builtins.input", return_value="n"), contextlib.redirect_stdout(screen):
+                    agent.approved(tool_call(name, **{field: 7}))
+                    lookup.assert_called_once_with(7)
+                    self.assertIn(shown, screen.getvalue())
 
     def test_reading_does_not_ask(self):
         function, asked, _ = self.run_tool_and_answer("run_sql", "n")

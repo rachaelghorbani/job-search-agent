@@ -5,7 +5,7 @@ from unittest.mock import patch
 import psycopg
 
 from evals.run import database_value, reset_test_database
-from tools.database import DATABASE_URL, READER_DATABASE_URL, add_application, run_sql, update_application
+from tools.database import DATABASE_URL, READER_DATABASE_URL, add_application, application_name, run_sql, update_application
 
 
 class DatabaseTest(unittest.TestCase):
@@ -68,6 +68,10 @@ class DatabaseTest(unittest.TestCase):
         self.assertEqual((row["last_contact_on"], row["status"]), ("2026-12-29", "applied"))
         self.assertEqual(json.loads(update_application(3, status="interviewing"))["last_contact_on"], "2026-12-29")
         self.assertIn("must be real", update_application(3, last_contact_on="2026-02-30"))
+
+    def test_the_name_for_an_id(self):
+        self.assertEqual(application_name(1), "Lumen Labs, Senior AI Engineer")
+        self.assertIsNone(application_name(999))
 
     def test_clearing_a_next_step_changes_nothing_else(self):
         row = json.loads(update_application(4, clear_next_step=True))
