@@ -63,6 +63,12 @@ class DatabaseTest(unittest.TestCase):
         row = json.loads(update_application(1, company_summary="Makes lamps."))
         self.assertEqual((row["company_summary"], row["status"]), ("Makes lamps.", "recruiter screen"))
 
+    def test_last_contact_date_is_saved_and_kept(self):
+        row = json.loads(update_application(3, last_contact_on="2026-12-29"))
+        self.assertEqual((row["last_contact_on"], row["status"]), ("2026-12-29", "applied"))
+        self.assertEqual(json.loads(update_application(3, status="interviewing"))["last_contact_on"], "2026-12-29")
+        self.assertIn("must be real", update_application(3, last_contact_on="2026-02-30"))
+
     def test_clearing_a_next_step_changes_nothing_else(self):
         row = json.loads(update_application(4, clear_next_step=True))
         self.assertIsNone(row["next_step"])

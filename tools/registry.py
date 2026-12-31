@@ -66,7 +66,7 @@ TOOLS = [
     },
     {
         "name": "update_application",
-        "description": "Change the status, next step, next step due date, or company summary of an existing application. Only the fields you pass are changed, except that applied_on is filled in with today if it's empty when the status becomes applied. Find the application's id with run_sql first.",
+        "description": "Change the status, next step, next step due date, last contact date, or company summary of an existing application. Only the fields you pass are changed, except that applied_on is filled in with today if it's empty when the status becomes applied. Find the application's id with run_sql first.",
         "input_schema": {
             "type": "object",
             "properties": {
@@ -75,6 +75,7 @@ TOOLS = [
                 "next_step": {"type": "string"},
                 "next_step_due": {"type": "string", "description": "As YYYY-MM-DD."},
                 "clear_next_step": {"type": "boolean", "description": "Set to true to remove the next step and its due date, when it's no longer needed."},
+                "last_contact_on": {"type": "string", "description": "The last day the company and I were in touch, as YYYY-MM-DD. Set it when I say we talked, met or emailed. It's the day it happened, not today, unless it was today."},
                 "company_summary": {"type": "string", "description": "One plain sentence on what the company does, from the posting, what I told you, or look_up_company. Never write it from memory. Leave it out if none of them says."},
             },
             "required": ["id"],

@@ -89,9 +89,9 @@ def add_application(company, role, status, next_step=None, next_step_due=None, c
     )
 
 
-def update_application(id, status=None, next_step=None, next_step_due=None, clear_next_step=False, company_summary=None):
-    if bad_date(next_step_due):
-        return json.dumps({"error": "next_step_due must be a real date written as YYYY-MM-DD, like 2026-12-26."})
+def update_application(id, status=None, next_step=None, next_step_due=None, clear_next_step=False, company_summary=None, last_contact_on=None):
+    if bad_date(next_step_due) or bad_date(last_contact_on):
+        return json.dumps({"error": "Dates must be real and written as YYYY-MM-DD, like 2026-12-26."})
     return write_one(
         """
         update applications
@@ -99,11 +99,12 @@ def update_application(id, status=None, next_step=None, next_step_due=None, clea
             applied_on = case when %s = 'applied' then coalesce(applied_on, current_date) else applied_on end,
             next_step = case when %s then null else coalesce(%s, next_step) end,
             next_step_due = case when %s then null else coalesce(%s, next_step_due) end,
-            company_summary = coalesce(%s, company_summary)
+            company_summary = coalesce(%s, company_summary),
+            last_contact_on = coalesce(%s, last_contact_on)
         where id = %s
         returning *
         """,
-        (status, status, clear_next_step, next_step, clear_next_step, next_step_due, company_summary, id),
+        (status, status, clear_next_step, next_step, clear_next_step, next_step_due, company_summary, last_contact_on, id),
     )
 
 
