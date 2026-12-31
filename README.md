@@ -142,6 +142,7 @@ psql job_search -f sql/schema.sql -f sql/reader_role.sql
 
 ```
 agent.py      the chat and the agent loop
+log.py        saves each step to logs/agent.jsonl, which is git-ignored
 start.sh      starts the agent with the real tracker
 tools/        database, postings, web downloads, the job finder, the company lookup, the fit, writing and prep sub-agents, saved stories, and the tool list
 evals/        the cases, the runner, the judge and the saved scores

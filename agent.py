@@ -1,12 +1,14 @@
 import shutil
 import sys
 import textwrap
+import time
 from datetime import date
 
 import anthropic
 from prompt_toolkit import PromptSession
 from prompt_toolkit.formatted_text import ANSI
 
+from log import log
 from tools.registry import TOOL_FUNCTIONS, TOOLS, WRITE_TOOLS
 
 MODEL = "claude-haiku-5-5"
@@ -65,7 +67,9 @@ def run_tool(block):
 
 
 def run_turn(messages):
+    log("question", text=messages[-1]["content"])
     for _ in range(MAX_TOOL_ROUNDS):
+        started = time.monotonic()
         response = client.messages.create(
             model=MODEL,
             max_tokens=4000,
@@ -75,6 +79,15 @@ def run_turn(messages):
             cache_control={"type": "ephemeral"},
         )
         messages.append({"role": "assistant", "content": response.content})
+        # Saved before the tools run, so a crash still shows which one it was about to use.
+        log(
+            "claude",
+            text="".join(block.text for block in response.content if block.type == "text"),
+            tools=[{"name": block.name, "input": block.input} for block in response.content if block.type == "tool_use"],
+            stop_reason=response.stop_reason,
+            seconds=round(time.monotonic() - started, 1),
+            tokens=response.usage.to_dict(),
+        )
 
         if response.stop_reason == "refusal":
             print("Claude: I can't help with that one.")
@@ -92,9 +105,14 @@ def run_turn(messages):
             if block.type == "tool_use":
                 wait = " (this takes a minute or two)" if block.name in SLOW_TOOLS else ""
                 print(color(f"🔧 {block.name}{wait}", GRAY))
-                results.append(run_tool(block))
+                started = time.monotonic()
+                result = run_tool(block)
+                results.append(result)
+                # For a change, the seconds include waiting for my y or n.
+                log("tool", name=block.name, result=result["content"], failed="is_error" in result, seconds=round(time.monotonic() - started, 1))
         messages.append({"role": "user", "content": results})
 
+    log("stopped", reason="too many tool calls")
     print("Stopped: too many tool calls in one turn.")
 
 

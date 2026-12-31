@@ -9,6 +9,7 @@ from unittest.mock import patch
 import psycopg
 
 import agent
+import log
 import tools.prep
 import tools.stories
 from evals import history
@@ -98,7 +99,8 @@ def main():
         sys.exit("Evals only run against job_search_test.")
 
     agent.approved = lambda block: True
-    # Keep test documents and stories away from the real ones.
+    # Keep the test log, documents and stories away from the real ones.
+    log.LOG_FILE = log.LOG_FILE.with_name("evals.jsonl")
     test_folder = Path(tempfile.mkdtemp())
     tools.prep.PREP_DIR = test_folder / "prep"
     tools.stories.STORIES_PATH = test_folder / "stories.md"

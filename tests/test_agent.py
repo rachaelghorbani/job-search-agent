@@ -1,6 +1,9 @@
 import contextlib
 import io
+import json
+import tempfile
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
@@ -15,6 +18,8 @@ def tool_call(name, **tool_input):
 class AgentTest(unittest.TestCase):
     def setUp(self):
         self.enterContext(contextlib.redirect_stdout(io.StringIO()))
+        self.log_file = Path(self.enterContext(tempfile.TemporaryDirectory())) / "agent.jsonl"
+        self.enterContext(patch("log.LOG_FILE", self.log_file))
 
     def run_tool_and_answer(self, name, answer):
         function = Mock(return_value="done")
@@ -47,11 +52,28 @@ class AgentTest(unittest.TestCase):
     def test_unknown_tool_is_an_error(self):
         self.assertTrue(agent.run_tool(tool_call("delete_everything"))["is_error"])
 
-    def test_a_turn_stops_after_ten_rounds(self):
+    def run_turn(self, tool):
         fake_claude = Mock()
         fake_claude.messages.create.return_value = SimpleNamespace(
-            stop_reason="tool_use", content=[tool_call("read_definitions")]
+            stop_reason="tool_use", content=[tool_call("read_definitions")], usage=Mock(to_dict=lambda: {"output_tokens": 5})
         )
-        with patch("agent.client", fake_claude):
+        with patch("agent.client", fake_claude), patch.dict(TOOL_FUNCTIONS, read_definitions=tool):
             agent.run_turn([{"role": "user", "content": "hi"}])
+        return fake_claude
+
+    def logged(self):
+        return [json.loads(line) for line in self.log_file.read_text().splitlines()]
+
+    def test_a_turn_stops_after_ten_rounds(self):
+        fake_claude = self.run_turn(Mock(return_value="done"))
         self.assertEqual(fake_claude.messages.create.call_count, 10)
+        self.assertEqual([line["event"] for line in self.logged()], ["question", *["claude", "tool"] * 10, "stopped"])
+
+    def test_the_log_keeps_a_whole_tool_result(self):
+        self.run_turn(Mock(return_value="long " * 1000))
+        self.assertEqual(self.logged()[2]["result"], "long " * 1000)
+
+    def test_the_log_shows_what_was_running_when_it_crashed(self):
+        with self.assertRaises(KeyboardInterrupt):
+            self.run_turn(Mock(side_effect=KeyboardInterrupt))
+        self.assertEqual(self.logged()[-1]["tools"], [{"name": "read_definitions", "input": {}}])
