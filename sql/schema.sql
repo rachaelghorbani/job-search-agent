@@ -14,7 +14,8 @@ CREATE TABLE applications (
     remote boolean,
     source text,
     last_contact_on date,
-    company_summary text
+    company_summary text,
+    contact text
 );
 
 CREATE TABLE notes (

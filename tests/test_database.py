@@ -69,6 +69,13 @@ class DatabaseTest(unittest.TestCase):
         self.assertEqual(json.loads(update_application(3, status="interviewing"))["last_contact_on"], "2026-12-29")
         self.assertIn("must be real", update_application(3, last_contact_on="2026-02-30"))
 
+    def test_contact_is_saved_and_kept(self):
+        row = json.loads(add_application("Acme", "Engineer", "saved", contact="Sam Lee, recruiter"))
+        self.assertEqual(row["contact"], "Sam Lee, recruiter")
+        self.assertEqual(json.loads(update_application(row["id"], status="applied"))["contact"], "Sam Lee, recruiter")
+        row = json.loads(update_application(1, contact="Kai Moss, hiring manager"))
+        self.assertEqual((row["contact"], row["status"]), ("Kai Moss, hiring manager", "recruiter screen"))
+
     def test_the_name_for_an_id(self):
         self.assertEqual(application_name(1), "Lumen Labs, Senior AI Engineer")
         self.assertIsNone(application_name(999))

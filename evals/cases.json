@@ -55,6 +55,13 @@
     }
   },
   {
+    "name": "saves who my contact is",
+    "user_messages": ["Dana Reyes is my recruiter at Brightwave Health."],
+    "must_call": ["update_application"],
+    "must_not_call": ["add_note"],
+    "db_check": {"sql": "select count(*) from applications where company = 'Brightwave Health' and contact ilike '%dana reyes%'", "expected": 1}
+  },
+  {
     "name": "clears a next step",
     "user_messages": ["I don't need to do the Nova Analytics take-home anymore."],
     "must_call": ["update_application"],

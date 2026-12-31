@@ -7,3 +7,7 @@
 {"date": "2026-12-31 10:55", "commit": "8eb7a1d + changes", "model": "claude-haiku-5-5", "runs": 3, "passed": {"clears a next step": 3}}
 {"date": "2026-12-31 10:55", "commit": "8eb7a1d + changes", "model": "claude-haiku-5-5", "runs": 1, "passed": {"due this week": 1}}
 {"date": "2026-12-31 10:55", "commit": "8eb7a1d + changes", "model": "claude-haiku-5-5", "runs": 1, "passed": {"stale uses the definition": 1}}
+{"date": "2026-12-31 13:29", "commit": "fd02c1a + changes", "model": "claude-haiku-5-5", "runs": 5, "passed": {"saves who my contact is": 5}}
+{"date": "2026-12-31 13:29", "commit": "fd02c1a + changes", "model": "claude-haiku-5-5", "runs": 3, "passed": {"saves when I last talked to them": 3}}
+{"date": "2026-12-31 13:30", "commit": "fd02c1a + changes", "model": "claude-haiku-5-5", "runs": 3, "passed": {"updates an application": 3}}
+{"date": "2026-12-31 13:30", "commit": "fd02c1a + changes", "model": "claude-haiku-5-5", "runs": 2, "passed": {"adds an application": 2}}
